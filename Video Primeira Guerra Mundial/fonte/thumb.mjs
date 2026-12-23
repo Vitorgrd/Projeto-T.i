@@ -1,0 +1,17 @@
+import * as X from './lib.mjs';import fs from 'fs';
+const {at,ol,ell,rr,rays,rect,grad,rad,text,char,pombo,barrel,star,poly,INK,CREAM,RED,YEL,ORG,spark}=X;
+const c=X.createCanvas(1920,1080);X.setG(c.getContext('2d'));const g=X.g;
+rect(grad(0,1080,'#ff2f3f','#ff7a1f','#ffc531'));rays(960,640,'rgba(255,240,150,.30)',20,.4,1800);
+g.fillStyle=rad(960,620,760,'rgba(255,250,200,.95)','rgba(255,220,90,.35)','rgba(255,160,40,0)');g.fillRect(0,0,1920,1080);
+ol(star(960,650,18,560,400,.1),YEL,16);ol(star(960,650,18,450,330,.2),'#fff4c0',0);
+rect('#3a0d2e',0,985);
+const t=1.93;
+char('GBR',t,{x:585,y:1055,s:1.08,armR:[190,-228],armL:[-62,-118],look:[1,0],brow:1,mouth:'shout',lean:.05});
+char('AUH',t,{x:1340,y:1055,s:1.08,armL:[-190,-228],armR:[62,-118],look:[-1,0],brow:1,mouth:'shout',lean:-.05});
+char('FRA',t,{x:245,y:1235,s:1.75,armR:[190,-196],armL:[-62,-118],look:[1,-.1],brow:1,mouth:'shout',lean:.08,seed:1});
+char('DEU',t,{x:1675,y:1235,s:1.75,armL:[-190,-196],armR:[62,-118],look:[-1,-.1],brow:1,mouth:'shout',lean:-.08,steam:0,seed:1});
+barrel(960,850,1.28,t,{fuse:1,lit:0,txt:'1914',sz:88});spark(1101,452,t,2.1);
+const T=(s,y,sz,col,r)=>at(960,y,1,r,()=>{g.font=`${sz}px Lilita`;g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';g.lineWidth=sz*.34;g.strokeStyle=INK;g.strokeText(s,0,12);g.lineWidth=sz*.2;g.strokeStyle='#fff';g.strokeText(s,0,0);g.lineWidth=sz*.09;g.strokeStyle=INK;g.strokeText(s,0,0);g.fillStyle=col;g.fillText(s,0,0)});
+T('QUEM COMEÇOU?!',165,222,YEL,-.025);
+const o=X.createCanvas(1280,720),q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,1280,720);fs.writeFileSync('../thumb.png',o.toBuffer('image/png'));
+const m=X.createCanvas(320,180);const mq=m.getContext('2d');mq.imageSmoothingQuality='high';mq.drawImage(c,0,0,320,180);fs.writeFileSync('mini.png',m.toBuffer('image/png'));

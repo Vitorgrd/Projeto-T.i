@@ -1,0 +1,25 @@
+import fs from 'fs';import * as ts from 'topojson-server';import * as tc from 'topojson-client';import * as tp from 'topojson-simplify';import * as d3 from 'd3-geo';
+const a=JSON.parse(fs.readFileSync('../dl/geo/a1.json')).features;
+const set=s=>new Set(s.split(' '));
+const PLd=set('PL-ZP PL-PM PL-LB PL-WP PL-DS PL-OP PL-SL PL-WN PL-KP'),PLa=set('PL-MA PL-PK');
+const UAa=set('UA-21 UA-77 UA-26 UA-46 UA-61'),ROa=set('RO-SM RO-AR RO-BH RO-TM RO-CS RO-MM RO-CJ RO-BN RO-SJ RO-HD RO-CV RO-BV RO-SB RO-MS RO-HR RO-AB');
+const RSa=set('RS-01 RS-02 RS-03 RS-04 RS-05 RS-06 RS-07'),ITa=set('IT-BZ IT-TN IT-GO IT-TS'),FRd=set('FR-57 FR-67 FR-68');
+const keep=set('GBR IRL IMN DEU AUT HUN CZE SVK SVN HRV BIH POL UKR ROU SRB KOS MKD MNE ITA FRA RUS FIN EST LVA LTU BLR MDA GEO ARM AZE TUR SYR LBN ISR PSX JOR IRQ BEL NLD LUX ESP PRT CHE DNK NOR SWE BGR GRC ALB DZA TUN MAR LBY EGY CYP CYN SAU IRN KAZ AND LIE');
+const N=set('DZA TUN MAR LBY EGY CYP CYN SAU IRN KAZ AND LIE IMN');
+const o14=(c,i)=>{ if(N.has(c))return 'N'; if(c=='IRL')return'GBR'; if(PLd.has(i)||FRd.has(i)||i=='RU-KGD'||i=='LT-KL')return'DEU';
+ if(PLa.has(i)||UAa.has(i)||ROa.has(i)||RSa.has(i)||ITa.has(i)||'AUT HUN CZE SVK SVN HRV BIH'.includes(c))return'AUH';
+ if(c=='KOS'||c=='MKD')return'SRB'; if('POL UKR FIN EST LVA LTU BLR MDA GEO ARM AZE'.includes(c))return'RUS'; if('TUR SYR LBN ISR PSX JOR IRQ'.includes(c))return'TUR'; return c};
+const PL2=set('UA-07 UA-56 UA-46 UA-26 UA-61 BY-HR BY-BR'),DE2=set('PL-ZP PL-LB PL-DS PL-OP PL-WN RU-KGD');
+const o23=(c,i)=>{ if(N.has(c)||'SYR LBN ISR PSX JOR IRQ'.includes(c))return'N'; if(DE2.has(i))return'DEU'; if(PL2.has(i))return'POL';
+ if(c=='CZE'||c=='SVK'||i=='UA-21')return'CSK'; if('SRB KOS MKD MNE HRV BIH SVN'.includes(c))return'YUG'; if(c=='MDA'||i=='UA-77')return'ROU'; if('UKR BLR GEO ARM AZE'.includes(c))return'RUS'; return c};
+const f=a.filter(x=>keep.has(x.properties.adm0_a3)&&x.geometry).filter(x=>x.properties.adm0_a3!='RUS'||(x.properties.longitude<62&&x.properties.longitude>0));
+console.log('missing',[...keep].filter(k=>!f.some(x=>x.properties.adm0_a3==k)).join());
+let topo=ts.topology({p:{type:'FeatureCollection',features:f.map(x=>({type:'Feature',geometry:x.geometry,properties:{a:o14(x.properties.adm0_a3,x.properties.iso_3166_2),b:o23(x.properties.adm0_a3,x.properties.iso_3166_2)}}))}},2e5);
+topo=tp.presimplify(topo);topo=tp.simplify(topo,0.012);
+const pr=d3.geoConicConformal().rotate([-14,0]).center([0,50.5]).parallels([40,60]).scale(1950).translate([960,560]).clipExtent([[-700,-500],[2700,1700]]).precision(.5);
+const path=d3.geoPath(pr).digits(1);const out={};
+for(const k of['a','b']){out[k]={};const by={};for(const g of topo.objects.p.geometries)(by[g.properties[k]]??=[]).push(g);
+ for(const c in by){const m=tc.merge(topo,by[c]);const ar=r=>{const q=r.map(z=>pr(z)).filter(Boolean);let a=0;for(let i=0;i<q.length;i++){const u=q[i],v=q[(i+1)%q.length];a+=u[0]*v[1]-v[0]*u[1]}return Math.abs(a/2)};m.coordinates=m.coordinates.filter(p=>ar(p[0])>14||c=='N').map(p=>p.filter((r,i)=>!i||ar(r)>120));out[k][c]={d:path(m),c:path.centroid(m).map(Math.round)}}}
+const P=(n,l)=>out.pt=Object.assign(out.pt||{},{[n]:pr(l).map(Math.round)});
+P('sarajevo',[18.41,43.86]);P('paris',[2.35,48.85]);P('berlin',[13.4,52.5]);P('viena',[16.37,48.2]);P('londres',[-.12,51.5]);P('petro',[30.3,59.9]);P('belgrado',[20.46,44.8]);P('bruxelas',[4.35,50.85]);P('roma',[12.5,41.9]);P('istambul',[28.97,41.01]);P('nieuport',[2.75,51.13]);P('ypres',[2.88,50.85]);P('arras',[2.77,50.29]);P('noyon',[3,49.58]);P('reims',[4.03,49.25]);P('verdun',[5.38,49.16]);P('nancy',[6.18,48.69]);P('suica',[7.1,47.5]);
+fs.writeFileSync('map.json',JSON.stringify(out));console.log(fs.statSync('map.json').size,Object.keys(out.a).join(),Object.keys(out.b).join(),out.pt);

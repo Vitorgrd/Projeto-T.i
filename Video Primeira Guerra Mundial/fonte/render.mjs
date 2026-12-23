@@ -1,0 +1,4 @@
+import * as X from './lib.mjs';import {frame,DUR} from './filme.mjs';import {spawn} from 'child_process';
+const [,,a,b,out]=process.argv,FPS=60,c=X.createCanvas(1920,1080),g=c.getContext('2d');
+const f=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1920x1080','-r',''+FPS,'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','fast','-crf','19','-tune','animation','-g','120','-threads','1','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',out],{stdio:['pipe','inherit','inherit']});
+const end=Math.min(+b,Math.round(DUR*FPS));for(let i=+a;i<end;i++){frame(g,i/FPS);if(!f.stdin.write(Buffer.from(c.data())))await new Promise(r=>f.stdin.once('drain',r))}f.stdin.end();await new Promise(r=>f.on('close',r));
