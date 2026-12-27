@@ -1,0 +1,6 @@
+const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
+const[,,k,n]=process.argv.map(Number),FPS=30;(async()=>{const tl=JSON.parse(fs.readFileSync(__dirname+'/tl.json')),F=Math.round(tl.dur*FPS),a=Math.floor(F*k/n),z=Math.floor(F*(k+1)/n);
+const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>{console.log(e);process.exit(1)});await p.goto('file://'+__dirname+'/index.html');await p.evaluate(async t=>{TL=t;await document.fonts.load('40px Lilita');await document.fonts.load('800 40px Baloo')},tl);
+const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-framerate',''+FPS,'-i','-','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-threads','1',__dirname+`/p${k}.mp4`],{stdio:['pipe','inherit','inherit']});
+for(let f=a;f<z;f+=10){const m=Math.min(10,z-f);const r=await p.evaluate(([f,m,q])=>{const o=[];for(let i=0;i<m;i++){render((f+i)/q);o.push(cv.toDataURL('image/jpeg',.93).slice(23))}return o},[f,m,FPS]);for(const x of r)if(!ff.stdin.write(Buffer.from(x,'base64')))await new Promise(r=>ff.stdin.once('drain',r))}
+ff.stdin.end();await new Promise(r=>ff.on('close',r));await b.close();console.log('ok',k,z-a)})()
