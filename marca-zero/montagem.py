@@ -31,6 +31,7 @@ def linha(fd):
             c.append(len(e)+8)
             for i,s in enumerate(ps):LG.append((t+t0+c[i]*.03,t+t0+c[i+1]*.03,s,q))
         d=round(max(d,u+.35)*FPS)/FPS;DU[p]=d;TL[p]=(t,d);t+=d
+    LG=[(a,min(b,LG[i+1][0]) if i+1<len(LG) else b,x,q) for i,(a,b,x,q) in enumerate(LG)]
     return DU,TL,FA,LG,t+FIM
 def fonte(sz,p='Inter-ExtraBold'):
     from PIL import ImageFont;return ImageFont.truetype(f'/usr/share/fonts/opentype/inter/{p}.otf',sz)

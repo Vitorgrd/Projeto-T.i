@@ -4,9 +4,9 @@ m.SOM='som2';m.TXT=('EPISÓDIO 2  ·  CENTO E UM','EPISÓDIO 3','“Cem contra u
 m.ORDEM=['A1','A2','A3','A4','A5','B1','B2','B3','B4','B5','C1','C2','C3','C4','C5','C6']
 V,Z,O,N='VASK','ZERO','ORRUN',''
 m.R={'A1':(3.2,[('v1',1.0,'dentro',['UM!'],V)]),
-'A2':(5.4,[('z1',2.45,'zero',['Para de me copiar.'],Z),('v2',.12,'dentro',['Para VOCÊ!'],V)]),
+'A2':(5.4,[('z1',2.32,'zero',['Para de me copiar.'],Z),('v2',.22,'dentro',['Para VOCÊ!'],V)]),
 'A3':(6.2,[('n1',.8,'narra',['Eu passei a vida','caçando os outros.','Nunca pensei que o outro...','fosse EU.'],N)]),
-'A4':(6.2,[('z2',.75,'zero',['Esquerda!'],Z),('v3',.0,'dentro',['Eu sei!'],V)]),
+'A4':(6.2,[('z2',.75,'zero',['Esquerda!'],Z),('v3',.16,'dentro',['Eu sei!'],V)]),
 'A5':(7.9,[('v4',2.9,'dentro',['Como você sabia dos CEM?'],V),('z3',.45,'zero',['Eu vi.','Pelos olhos deles.'],Z)]),
 'B1':(5.7,[('z4',.65,'zero',['Toda cópia que acordava...','fugia.','E o Orrun mandava','alguém buscar.'],Z)]),
 'B2':(3.4,[('v5',1.15,'dentro',['Mandava...','a mim.'],V)]),
