@@ -167,7 +167,7 @@ def _(D):   # gira um drone no cabo e varre os outros
 def ofegante(c,t,pos,yaw,e,fase=0.,**k):
     """e: 1 = maos nos joelhos, 0 = de pe"""
     r=math.sin(t*5.2+fase);G=T(pos[0],pos[1],.06)@Rz(yaw)
-    a=dict(h=lerp(.945,.86,e)+.006*r,quad=(.30*e,0,0),coluna=(.04+.50*e+.035*r,0,0),cabeca=(-.35*e,0,0),pes=[(.17,.02,.092),(-.17,.02,.092)],vento=(0,.2,0),vf=.12)
+    a=dict(h=lerp(.945,.86,e)+.006*r,quad=(.30*e,0,0),coluna=(.04+.50*e+.035*r,0,0),cabeca=(-.35*e,0,0),pes=[(.17,.02,.092),(-.17,.02,.092)],vento=(0,.2+1.5*e,0),vf=.12)
     if e>.02:
         for sd,n in((1,'D'),(-1,'E')):
             a['mao'+n]=(G@V((sd*.24,.16,.90))).lerp(G@V((sd*.17,.30,.60+.01*r)),e);a['polo'+n]=(sd*.9,-.5,.1)
@@ -261,7 +261,7 @@ def _(D):   # o corretor, enorme
     def q(t):
         on=smooth(t,.55,1.0);I.calma(t,lerp(.6,.22,on));k=smooth(t,0,D);cam=camera((lerp(.25,-.05,k),lerp(1.1,1.75,k),lerp(1.15,1.0,k)),(0,8,lerp(1.75,2.05,k)),lerp(26,27,k),treme=.02+.05*on,t=t*1.4)
         H.set((0,8.8,.75),cam,on*(1 if not .62<t<.70 else .3),t*.6,1.);H.c.hide_render=True;H.l.data.energy=0;az.data.energy=170*on*(.9+.1*math.sin(t*37));g=smooth(t,.7,1.2)
-        parado(c,t,(.48,Y),0,chao0,bracoE=(.9*(1-g)*smooth(t,.1,.4)+.05,.2,0,.8*(1-g)+.3),cabeca=(.10*g,.05*math.sin(t*40)*(t>4.3),0),coluna=(-.05*g+.01*math.sin(t*38)*(t>4.3),0,0),vento=(0,-.6*g,0),vf=.1+.25*g);parado(z,t+1,(-.48,Y+.1),0,chao0,bracoD=(.2+.6*g,.25,0,.8*g+.3),cabeca=(.10*g,0,0),coluna=(-.05*g,0,0),vento=(0,-.6*g,0),vf=.1+.25*g)
+        parado(c,t,(.48,Y),0,chao0,bracoE=(.9*(1-g)*smooth(t,.1,.4)+.05,.2,0,.8*(1-g)+.3),cabeca=(.10*g,.05*math.sin(t*40)*(t>4.3),0),coluna=(-.05*g+.01*math.sin(t*38)*(t>4.3),0,0),vento=(0,-.36-.24*g,0),vf=.1+.25*g);parado(z,t+1,(-.48,Y+.1),0,chao0,bracoD=(.2+.6*g,.25,0,.8*g+.3),cabeca=(.10*g,0,0),coluna=(-.05*g,0,0),vento=(0,-.36-.24*g,0),vf=.1+.25*g)
         sv.on(False);sz.on(False)
     return q
 @plano('C4',5.5)
