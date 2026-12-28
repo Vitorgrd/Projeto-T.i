@@ -197,8 +197,8 @@ def _(D):   # Orrun no ceu
     ter,z,c,zr,lv,sv,sz,tr,A=clareira(planeta=(-2.4,.3,3000,520));g=z(0,0);G=Gigante(82.);sol=[o for o in bpy.data.objects if o.name.startswith('sol')][0]
     def q(t):
         on=smooth(t,.35,.9)*(.35 if .55<t<.62 else 1);k=smooth(t,0,D);cam=camera((lerp(.5,-.25,k),lerp(-5.6,-4.6,k),g+lerp(.75,.62,k)),(0,12,g+lerp(2.6,4.6,smooth(t,.2,2.2))),lerp(25,24,k),treme=.02+.10*on*math.exp(-1.2*max(0,t-.5)),t=t*1.5);sol.data.energy=lerp(4.4,1.7,on)
-        G.set((0,74,-5.),cam,on,t,1. if t>1.2 else 0);r=smooth(t,4.4,4.5);tr.brilho(.28+.9*r);lv.set(1,.62+1.6*r)
-        gi=smooth(t,.4,1.1);tr.guarda(t,.25+.75*smooth(t,4.4,5.));cerco(tr,z,A,1.,None,lambda j,x,y:not(y<-1. and abs(x)<2.6))
+        G.set((0,74,-5.),cam,on,t,1. if t>1.2 else 0);r=smooth(t,5.35,5.45);tr.brilho(.28+.9*r);lv.set(1,.62+1.6*r)
+        gi=smooth(t,.4,1.1);tr.guarda(t,.25+.75*smooth(t,5.35,5.85));cerco(tr,z,A,1.,None,lambda j,x,y:not(y<-1. and abs(x)<2.6))
         kw=dict(vento=(.4,-.7,.05),vf=.7);c.pose(t,(.55,-1.2,g),lerp(.2,0,gi),h=.93,cabeca=(.32*gi,.0,.04),coluna=(-.05*gi+.012*math.sin(t*38)*r,0,0),pes=[(.17,-.15,.092),(-.17,.12,.092)],bracoD=(.1,.2,0,.4),**kw);zr.pose(t,(-.55,-1.,g),lerp(-.5,0,gi),h=.93,cabeca=(.32*gi,0,0),coluna=(-.06*gi,0,0),pes=[(.15,-.12,.092),(-.15,.12,.092)],bracoD=(.2,.2,0,.5),**kw);sv.on(False);sz.on(False)
     return q
 @plano('C2',8.0)

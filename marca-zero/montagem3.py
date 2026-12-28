@@ -15,9 +15,9 @@ m.R={'A1':(4.2,[('v1',.5,'dentro',['Zero...','CORRE!'],V)]),
 'C1':(5.8,[('o1',1.1,'alien',['O pai voltou para casa.','Cento e um... ACABE COM ELE!'],O)]),
 'C2':(7.6,[('z7',.9,'fora',['Escolhe, Vask.'],Z),('v6',.7,'fora',['Eu não sou... o cento e um.','Eu sou o VASK!'],V)]),
 'C3':(4.2,[('z8',.5,'fora',['Cem contra um...'],Z),('v7',.4,'fora',['Cem contra DOIS.'],V)]),
-'C4':(4.8,[('v8',1.5,'fora',['E eu conheço alguém...','com FOME.'],V)]),
+'C4':(4.8,[('v8',1.36,'fora',['E eu conheço alguém...','com FOME.'],V)]),
 'C5':(3.8,[]),
-'C6':(5.2,[('z9',.7,'fora',['Você é LOUCO!'],Z),('v9',.35,'fora',['Foi você que me DESENHOU!'],V)]),
+'C6':(5.2,[('z9',.6,'fora',['Você é LOUCO!'],Z),('v9',.35,'fora',['Foi você que me DESENHOU!'],V)]),
 'C7':(6.2,[('n3',.5,'narra',['Naquele dia, eu parei','de caçar o meu passado.','E fui caçar...','o ORRUN.'],N)]),
 'C8':(5.4,[('o2',.7,'alien',['Isso...','Traga ele... até mim.'],O)])}
 def efeito(f,p,u,d):

@@ -26,7 +26,7 @@ def montar(TL,fala,total,saida):
     d=L('B3')-2.4;t=tt(d);fx.add((np.sin(2*np.pi*120*t)+.4*np.sin(2*np.pi*240*t))*env(d,.3,.3),q+2.4,.035)
     fx.add(bp(ruido(.12),300,2000)*exp(.12,30),I('B4')+3.75,.5)
     # C1-C4
-    q=I('C1');d=L('C1')-.4;t=tt(d);fx.add(impacto(3.5),q+.45,1.);fx.add(verb((np.sin(2*np.pi*48*t)+.6*np.sin(2*np.pi*96*t)+.25*bp(ruido(d),1500,5000)*(np.sin(t*47)>.6))*env(d,.3,.3),GRANDE,.3),q+.4,.15);lentes(q+4.4)
+    q=I('C1');d=L('C1')-.4;t=tt(d);fx.add(impacto(3.5),q+.45,1.);fx.add(verb((np.sin(2*np.pi*48*t)+.6*np.sin(2*np.pi*96*t)+.25*bp(ruido(d),1500,5000)*(np.sin(t*47)>.6))*env(d,.3,.3),GRANDE,.3),q+.4,.15);lentes(q+5.35)
     q=I('C2')
     for x in(3.3,3.9,4.4,4.85):fx.add(bp(ruido(.08),1500,7000)*exp(.08,40)+bip(180,.08)*.6,q+x,.45)
     d=2.2;t=tt(d);fx.add(np.tanh(2*np.sin(2*np.pi*np.cumsum(60+80*t/d+9*np.sin(t*37))/SR))*env(d,.4,.02),q+TA-d,.11);fx.add(impacto(3.),q+TA,.95);lentes(q+TA);fx.add(verb(bip(880,.6)+bip(1320,.6),GRANDE,.5),q+TA,.12)
@@ -62,7 +62,7 @@ def montar(TL,fala,total,saida):
     mus.add(subida(1.9),I('B1')+.05,.5)
     a=I('B1')+2.4;d=I('B3')+2.4-a;mus.add(pad((26,33,38),d,480,1.2),a,.5);tema(I('B2')+.6,[(50,1.5),(57,.5),(56,1),(53,1),(50,3)],.75,.30)
     q=I('B3');mus.add(verb(metais((26,33,39),2.4),GRANDE,.5),q+2.4,.5);d=I('C1')-q-2.4;mus.add(pad((26,38,41,45),d+.5,650,1.),q+2.4,.55);mus.add(pad((62,65,69),d-2.,1300,2.),q+4.4,.18);tema(q+4.9,[(62,1),(65,1),(69,1),(68,2),(65,1),(62,2)],.8,.32);tema(I('B4')+3.2,[(62,.9),(66,.9),(69,.9),(74,2.5)],.85,.34)
-    q=I('C1');d=I('C2')+TA-q;mus.add(pad((26,27,33),d,430,.4),q,.72);mus.add(verb(metais((26,33,38),2.6),GRANDE,.5),q+.45,.7);mus.add(verb(metais((27,34,39),2.2),GRANDE,.5),q+4.4,.5);t=I('C2')
+    q=I('C1');d=I('C2')+TA-q;mus.add(pad((26,27,33),d,430,.4),q,.72);mus.add(verb(metais((26,33,38),2.6),GRANDE,.5),q+.45,.7);mus.add(verb(metais((27,34,39),2.2),GRANDE,.5),q+5.35,.5);t=I('C2')
     while t<I('C2')+TA-.5:mus.add(tambor(45,.6),t,.5);mus.add(tambor(43,.6),t+.26,.33);t+=1.0
     mus.add(subida(2.4),I('C2')+TA-2.42,.6);a=I('C2')+TA;mus.add(verb(metais((38,45,50,54),3.),GRANDE,.5),a,.75);tema(a+.3,[(62,.5),(66,.5),(69,.5),(74,2.)],.7,.42)
     motor(I('C3')+.05,I('C4')+1.1,126,[38,38,45,38,42,38,45,47],[(38,45,50),(43,50,54)],.62);q=I('C4')+1.2;d=I('C5')+.42-q;mus.add(pad((26,33),d,300,.5),q,.6);mus.add(subida(2.4),I('C5')+.42-2.42,.8)
