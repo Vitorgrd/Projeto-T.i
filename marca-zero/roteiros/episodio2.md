@@ -28,9 +28,9 @@ Virada: no meio (0:50). Gancho: no corte final.
 
 | Cena | Imagem | Fala |
 |---|---|---|
-| C1, 7 s | Vask cai de joelhos. O lenço para de se mexer. | **VASK (narração):** Dez anos atrás de um passado... que nunca existiu. |
+| C1, 7 s | Vask cai de joelhos. O lenço para de se mexer. | **VASK (narração):** Dez anos correndo atrás de um passado... que nunca existiu. |
 | C2, 7 s | Zero estende a mão. Vask olha e aceita. | **ZERO:** Então começa agora. **VASK:** ...Você fala igual a mim. |
-| C3, 7 s | O pulso de Vask acende sozinho. Holograma do Orrun, enorme, no meio do corredor. | **ORRUN:** Vask orím. Kontra sháru... Ikka! *(Que cena bonita. Cento e um... ACORDE!)* |
+| C3, 7 s | O pulso de Vask acende sozinho. Holograma do Orrun, enorme, no meio do corredor. | **ORRUN:** Vask orím... Kontra sháru... IKKA! *(Que cena bonita. Cento e um... ACORDE!)* |
 | C4, 6 s | A lente azul de Vask pisca e fica VERMELHA. O corpo endurece. | **ZERO:** Vask? ...Vask, me solta. |
 | C5, 4 s | A mão dele aperta. O arpão sobe, contra a vontade, até o rosto de Zero. | **VASK:** Eu não... consigo... PARAR. |
 | C6, 5 s | Atrás deles, os cem casulos se abrem ao mesmo tempo. Cem lentes vermelhas se acendem. Corte seco. Cartela: CONTINUA... EPISÓDIO 3, "Cem contra um". | (silêncio, só o som das lentes ligando) |

@@ -1,6 +1,6 @@
 """Montagem: python montagem.py dur|som|video|tudo PASTA_QUADROS PASTA_FALAS SAIDA"""
 import sys,os,json,subprocess,numpy as np,soundfile as sf
-FPS=24
+FPS=24;SOM='som';TXT=('EPISÓDIO 1  ·  O ALVO','EPISÓDIO 2','“Cento e um”');TIT=lambda TL:(2.9,5.9)
 ORDEM=['A1','A2','A3','A4','A5','B1','B2','B3','B4','B5','C1','C2','C3','C4','C5','C6','D1','D2','D3','D4'];FIM=4.6
 # plano: (duracao minima, [(fala, atraso, tipo, [partes da legenda], quem)])
 R={'A1':(6.0,[('n1',1.0,'narra',['Dizem que, em Ossara...','nem os mortos descansam.'],'')]),
@@ -54,18 +54,25 @@ def titulo(k,final=False):
     from PIL import Image,ImageDraw
     im=Image.new('RGBA',(1080,1920));d=ImageDraw.Draw(im);la=(240,96,30,255)
     if not final:
-        d.text((540,300),'MARCA ZERO',font=fonte(118,'Inter-Black'),fill=(255,244,228,255),anchor='mm',stroke_width=4,stroke_fill=(20,8,4,200));d.text((540,392),'EPISÓDIO 1  ·  O ALVO',font=fonte(42,'Inter-Bold'),fill=(255,196,60,255),anchor='mm',stroke_width=3,stroke_fill=(20,8,4,220))
+        d.text((540,300),'MARCA ZERO',font=fonte(118,'Inter-Black'),fill=(255,244,228,255),anchor='mm',stroke_width=4,stroke_fill=(20,8,4,200));d.text((540,392),TXT[0],font=fonte(42,'Inter-Bold'),fill=(255,196,60,255),anchor='mm',stroke_width=3,stroke_fill=(20,8,4,220))
     else:
         r=150;d.arc((540-r,640-r,540+r,640+r),-50+360*0,-50+300*min(1,k*1.6),fill=la,width=26)
         if k>.45:d.ellipse((522,622,558,658),fill=la)
         if k>.3:d.text((540,900),'MARCA ZERO',font=fonte(128,'Inter-Black'),fill=(255,244,228,255),anchor='mm')
         if k>.55:d.text((540,1010),'CONTINUA...',font=fonte(56,'Inter-Bold'),fill=(255,196,60,255),anchor='mm')
-        if k>.7:d.text((540,1180),'EPISÓDIO 2',font=fonte(46,'Inter-Bold'),fill=(200,200,200,255),anchor='mm');d.text((540,1250),'“Cento e um”',font=fonte(64,'Inter-ExtraBoldItalic'),fill=(255,255,255,255),anchor='mm')
+        if k>.7:d.text((540,1180),TXT[1],font=fonte(46,'Inter-Bold'),fill=(200,200,200,255),anchor='mm');d.text((540,1250),TXT[2],font=fonte(64,'Inter-ExtraBoldItalic'),fill=(255,255,255,255),anchor='mm')
     a=np.array(im).astype(np.float32);k=a[...,3]/255;return a[...,:3]*k[...,None],k
+def efeito(f,p,u,d):
+    if p=='C4':f+=np.clip(1-abs(u-1.62)/.12,0,1)*70
+    if p=='B4':f+=np.clip(1-abs(u-1.16)/.05,0,1)*40
+    if p=='D1':f[...,2]+=np.clip(1-abs(u-3.1)/.12,0,1)*90
+    if p=='D4' and u>d-.13:f=f*0+255*(1-(u-d+.13)/.13*.4)
+    if p=='C2' and u<.3:f*=u/.3
+    return f
 def video(qd,fd,saida,wav):
     import cv2;DU,TL,FA,LG,tot=linha(fd);W,H=1080,1920
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',wav,'-c:v','libx264','-preset','medium','-crf','19','-maxrate','14M','-bufsize','24M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',saida],stdin=subprocess.PIPE)
-    yy,xx=np.mgrid[0:H,0:W].astype(np.float32);vin=(1-.34*np.clip(((xx/W-.5)**2*1.6+(yy/H-.5)**2*2.0)*1.55,0,1)**1.2)[...,None];rg=np.random.RandomState(2);gr=[cv2.GaussianBlur(rg.randn(H,W).astype(np.float32),(0,0),.7)[...,None]*3.4 for _ in range(6)];T0=titulo(1);rc={i:rotulo(l[2],l[3]) for i,l in enumerate(LG)};n=0
+    yy,xx=np.mgrid[0:H,0:W].astype(np.float32);vin=(1-.34*np.clip(((xx/W-.5)**2*1.6+(yy/H-.5)**2*2.0)*1.55,0,1)**1.2)[...,None];rg=np.random.RandomState(2);gr=[cv2.GaussianBlur(rg.randn(H,W).astype(np.float32),(0,0),.7)[...,None]*3.4 for _ in range(6)];T0=titulo(1);rc={i:rotulo(l[2],l[3]) for i,l in enumerate(LG)};n=0;ta,tb=TIT(TL)
     def cobre(im,rgba,op,y0=0):
         c,a=rgba;h=c.shape[0];a=(a*op)[...,None];z=im[y0:y0+h];z*=1-a;z+=c[...,::-1]*op
     ATE=os.environ.get('ATE');PL=ORDEM[:ORDEM.index(ATE)+1] if ATE else ORDEM
@@ -77,12 +84,8 @@ def video(qd,fd,saida,wav):
             q=cv2.resize(b,(W//4,H//4),interpolation=cv2.INTER_AREA).astype(np.float32);q=np.clip(q-168,0,None)*1.5;g=cv2.GaussianBlur(q,(0,0),5)*.45+cv2.GaussianBlur(q,(0,0),22)*.45;f+=cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR)
             f*=vin;f+=gr[(n*5)%6]*(1 if n%2 else -1);u=t-TL[p][0]
             if t<.35:f*=t/.35
-            if p=='C4':f+=np.clip(1-abs(u-1.62)/.12,0,1)*70
-            if p=='B4':f+=np.clip(1-abs(u-1.16)/.05,0,1)*40
-            if p=='D1':f[...,2]+=np.clip(1-abs(u-3.1)/.12,0,1)*90
-            if p=='D4' and u>DU[p]-.13:f=f*0+255*(1-(u-DU[p]+.13)/.13*.4)
-            if p=='C2' and u<.3:f*=u/.3
-            if 2.9<t<5.9:cobre(f,T0,np.clip(min((t-2.9)/.4,(5.9-t)/.4),0,1))
+            f=efeito(f,p,u,DU[p])
+            if ta<t<tb:cobre(f,T0,np.clip(min((t-ta)/.4,(tb-t)/.4),0,1))
             for j,l in enumerate(LG):
                 if l[0]<=t<l[1]:cobre(f,rc[j],np.clip((t-l[0])/.09+.25,0,1),1290)
             ff.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes());n+=1
@@ -93,9 +96,10 @@ def video(qd,fd,saida,wav):
         if k>.93:f*=(1-k)/.07
         ff.stdin.write(np.clip(f+gr[i%6]*.5,0,255).astype(np.uint8).tobytes())
     ff.stdin.close();ff.wait()
-if __name__=='__main__':
+def principal():
     m,qd,fd,out=sys.argv[1:5];DU,TL,FA,LG,tot=linha(fd)
     if m=='dur':json.dump(DU,open(out,'w'));print(DU,round(tot,2));[print(round(a,2),round(b,2),q,s) for a,b,s,q in LG]
     if m in('som','tudo'):
-        import som;som.montar(TL,FA,tot,out.replace('.mp4','.wav'))
+        import importlib;importlib.import_module(SOM).montar(TL,FA,tot,out.replace('.mp4','.wav'))
     if m in('video','tudo'):video(qd,fd,out,out.replace('.mp4','.wav'))
+if __name__=='__main__':principal()

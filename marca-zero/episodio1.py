@@ -314,13 +314,14 @@ def _(D):   # arpao na camera
         p=c.anteD@V((0,.066,-.33));cb.set(p,V((.05,Y-1.95,1.42)),clamp((t-1.35)*5.5,0,.93))
     return q
 ORDEM=['A1','A2','A3','A4','A5','B1','B2','B3','B4','B5','C1','C2','C3','C4','C5','C6','D1','D2','D3','D4']
-if __name__=='__main__':
-    out=sys.argv[1];os.makedirs(out,exist_ok=True);am=int(os.environ.get('AM','12'));esc=float(os.environ.get('ESC','1'))
+def rodar(P,args):
+    out=args[0];os.makedirs(out,exist_ok=True);am=int(os.environ.get('AM','12'));esc=float(os.environ.get('ESC','1'))
     import json;DU=json.load(open(os.environ['DUR'])) if 'DUR' in os.environ else {}
-    for a in sys.argv[2:]:
+    for a in args[1:]:
         q=a.split(':');nm=q[0];d=DU.get(nm,P[nm][0]);n=round(d*FPS);r=range(*(int(x) if x else e for x,e in zip((q[1:]+['','',''])[:3],(0,n,1))))
         falta=[i for i in r if i<n and not os.path.exists(f'{out}/{nm}_{i:04d}.png')]
         if not falta:continue
         FOG.update(cor=(.80,.42,.24),dist=230.,on=True);sc=limpar();sc.cycles.samples=am;sc.render.resolution_x=int(720*esc);sc.render.resolution_y=int(1280*esc);f=P[nm][1](d)
         for i in falta:
             t0=time.time();f(i/FPS);sc.cycles.seed=i;sc.render.filepath=f'{out}/tmp_{nm}.png';bpy.ops.render.render(write_still=True);os.replace(f'{out}/tmp_{nm}.png',f'{out}/{nm}_{i:04d}.png');print('Q',nm,i,n,round(time.time()-t0,2),flush=True)
+if __name__=='__main__':rodar(P,sys.argv[1:])

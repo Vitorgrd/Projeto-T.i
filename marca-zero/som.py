@@ -126,6 +126,8 @@ def montar(TL,fala,total,saida):
     mus.add(subida(3.2),fim-3.2,.6)
     corte=int(fim*SR);co=int((fim+.28)*SR);mus.x[corte:]=0
     q=F('D4');fx.x[co:]=0;fx.add(verb(impacto(3.5),GRANDE,.5),q+.35,.95);mus.add(pad((26,33,38,41),total-q+.2,600,.5),q+.35,.6);mus.add(verb(corda(50,3)+corda(57,3)*.7,GRANDE,.5),q+.9,.4);mus.add(verb(corda(51,3),GRANDE,.5),q+2.1,.45)
+    misturar(mus,fx,vz,fala,total,saida)
+def misturar(mus,fx,vz,fala,total,saida,teto=.86):
     # ---------- vozes
     duck=np.ones(len(vz.x))
     for arq,t0,tipo in fala:
@@ -138,4 +140,4 @@ def montar(TL,fala,total,saida):
             z=pitch(x,-2.5);t=tt(len(z)/SR+.01)[:len(z)];z=z+.45*np.interp(np.arange(len(z))-SR*(.012+.003*np.sin(t*5)),np.arange(len(z)),z);z=z+.6*pitch(x,-7)[:len(z)] if len(pitch(x,-7))>=len(z) else z;y=verb(bp(z,170,4800)*1.05,SALA,.25)
         vz.add(y,t0);i=int(t0*SR);duck[max(0,i-SR//12):i+len(x)]=.42
     k=int(.12*SR);duck=np.convolve(duck,np.ones(k)/k,'same')[:,None];y=vz.x*1.25+mus.x*.42*duck+fx.x*.50*(.35+.65*duck);n=int(total*SR);y=y[:n];y[-SR:]*=np.linspace(1,0,SR)[:,None]
-    y=np.stack([hp(y[:,c],28) for c in(0,1)],1);y=np.tanh(y*1.25)*.86;sf.write(saida,y,SR)
+    y=np.stack([hp(y[:,c],28) for c in(0,1)],1);y=np.tanh(y*1.25)*teto;sf.write(saida,y,SR)
