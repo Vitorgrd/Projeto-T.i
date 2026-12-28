@@ -68,7 +68,8 @@ def video(qd,fd,saida,wav):
     yy,xx=np.mgrid[0:H,0:W].astype(np.float32);vin=(1-.34*np.clip(((xx/W-.5)**2*1.6+(yy/H-.5)**2*2.0)*1.55,0,1)**1.2)[...,None];rg=np.random.RandomState(2);gr=[cv2.GaussianBlur(rg.randn(H,W).astype(np.float32),(0,0),.7)[...,None]*3.4 for _ in range(6)];T0=titulo(1);rc={i:rotulo(l[2],l[3]) for i,l in enumerate(LG)};n=0
     def cobre(im,rgba,op,y0=0):
         c,a=rgba;h=c.shape[0];a=(a*op)[...,None];z=im[y0:y0+h];z*=1-a;z+=c[...,::-1]*op
-    for p in ORDEM:
+    ATE=os.environ.get('ATE');PL=ORDEM[:ORDEM.index(ATE)+1] if ATE else ORDEM
+    for p in PL:
         for i in range(round(DU[p]*FPS)):
             t=n/FPS;arq=f'{qd}/{p}_{i:04d}.png';b=cv2.imread(arq)
             if b is None:raise SystemExit('falta '+arq)
@@ -85,7 +86,7 @@ def video(qd,fd,saida,wav):
             for j,l in enumerate(LG):
                 if l[0]<=t<l[1]:cobre(f,rc[j],np.clip((t-l[0])/.09+.25,0,1),1290)
             ff.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes());n+=1
-    for i in range(round(FIM*FPS)):
+    for i in range(0 if ATE else round(FIM*FPS)):
         k=i/(FIM*FPS);f=np.zeros((H,W,3),np.float32)
         if i>7:cobre(f,titulo(min(1,(k-.07)*1.5),True),1)
         g=cv2.GaussianBlur(cv2.resize(f,(W//4,H//4)),(0,0),12);f+=cv2.resize(g,(W,H))*.5
