@@ -43,7 +43,7 @@ def rotulo(txt,quem):
         L[-1].append(w)
     y=70
     if quem:
-        g=fonte(32,'Inter-Bold');c={'VASK':(110,220,255),'ZERO':(255,170,60),'ORRUN':(110,255,225)}[quem];s=quem+(' · traduzido do vesh' if al else '');d.text((540,34),s,font=g,fill=c+(255,),anchor='mm',stroke_width=3,stroke_fill=(0,0,0,220))
+        g=fonte(32,'Inter-Bold');c={'VASK':(110,220,255),'ZERO':(255,170,60),'ORRUN':(110,255,225),'UM':(225,232,255),'???':(225,232,255)}[quem];s=quem+(' · traduzido do vesh' if al else '');d.text((540,34),s,font=g,fill=c+(255,),anchor='mm',stroke_width=3,stroke_fill=(0,0,0,220))
     for l in L:
         W=sum(d.textlength(q,font=f) for q in l)+sp*(len(l)-1);x=540-W/2
         for w in l:
