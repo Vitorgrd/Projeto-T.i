@@ -129,12 +129,11 @@ def montar(TL,fala,total,saida):
     # ---------- vozes
     duck=np.ones(len(vz.x))
     for arq,t0,tipo in fala:
-        x,sr=sf.read(arq);x=x if x.ndim==1 else x.mean(1);x=resample_poly(x,SR//1000,sr//1000) if sr%1000==0 else x;x=hp(x,75);x/=np.sqrt(np.mean(x[np.abs(x)>.02]**2))+1e-9;x*=.125;x=np.tanh(x*1.6)/1.6
-        x=x+.35*lp(x,180)+.12*hp(x,3500)
-        if tipo=='narra':y=verb(x,SALA,.05)
-        elif tipo=='fora':y=verb(.72*x+.45*bp(x,350,3600),SALA,.10)
-        elif tipo=='dentro':y=verb(.70*x+.45*bp(x,350,3600),GRANDE,.22)
-        elif tipo=='zero':z=pitch(x,-.7);y=verb(.6*z+.5*np.tanh(4*bp(z,300,3000))/3,GRANDE,.32)
+        x,sr=sf.read(arq);x=x if x.ndim==1 else x.mean(1);x=resample_poly(x,SR//1000,sr//1000) if sr%1000==0 else x;x=hp(x,75);x/=np.sqrt(np.mean(x[np.abs(x)>.02]**2))+1e-9;x*=.125;x=np.tanh(x*1.1)/1.1
+        x=x+.10*lp(x,180)
+        if tipo in('narra','fora'):y=verb(x,SALA,.03 if tipo=='narra' else .06)
+        elif tipo=='dentro':y=verb(x,GRANDE,.12)
+        elif tipo=='zero':y=verb(.85*x+.18*bp(x,300,3000),GRANDE,.20)
         elif tipo=='alien':
             z=pitch(x,-2.5);t=tt(len(z)/SR+.01)[:len(z)];z=z+.45*np.interp(np.arange(len(z))-SR*(.012+.003*np.sin(t*5)),np.arange(len(z)),z);z=z+.6*pitch(x,-7)[:len(z)] if len(pitch(x,-7))>=len(z) else z;y=verb(bp(z,170,4800)*1.05,SALA,.25)
         vz.add(y,t0);i=int(t0*SR);duck[max(0,i-SR//12):i+len(x)]=.42
