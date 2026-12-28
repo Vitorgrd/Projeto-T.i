@@ -28,4 +28,16 @@ def _(D):   # cem atras de um
             a=(i*.137)%1.;x=(i%13-6)*.9;yy=y-2.5-(i%7)*2.3;po.puff((x,yy,z(x,yy)+.3),a*1.3,1.3,1.4,.35,(.3,-.6,1.))
         po.fim()
     return q
+@plano('E4',1.)
+def _(D):   # a lente arrancada, alguem atras
+    import episodio4 as e4
+    te,c,z,lh,lb,mk,u,po=e4.sitio(sol_az=2.05,sol_el=.13,planeta=(1.33,.36,3000,760),po=60);z.esconder();te.cor(e4.VER,1.2);e4.pinta(lh,e4.CIA,0);e4.pinta(lb,e4.VER,2.5);u.luz(1.4);fg=e4.Faisca(140);pc=e4.pedaco();ll=Lente([pc],'luz_verm');e4.pinta(ll,e4.VER,1.6)
+    for o in bpy.data.objects:
+        if o.name.startswith(('selo','tx')):o.hide_render=True
+    luz('AREA',(-1.1,-6.2,2.3),(0,-4.6,1.5),34,(1.,.62,.36),.9);luz('AREA',(1.4,-3.4,2.3),(0,-4.6,1.6),60,(1.,.20,.05),.7);g=luz('POINT',(0,0,0),(0,0,0),9,(1.,.45,.12),.03)
+    def q(t):
+        kw=dict(h=.93,coluna=(.02,0,0),cabeca=(-.06,.16,-.06),pes=[(.17,.10,.092),(-.17,-.10,.092)],bracoD=(.1,.2,0,.4),vento=(.45,.6,.05),vf=.6);c.pose(3.,(.10,-4.6,e4.FL),pi,**kw);c.pose(3.,(.10,-4.6,e4.FL),pi,maoE=c.Tq@V((-.34,.34,.42)),poloE=(-.9,-.1,-.5),**kw)
+        L=c.C@V((.034,.150,.142));g.location=c.C@V((.034,.23,.142));pc.matrix_world=c.p['maoE'].matrix_world@T(.0,.055,-.115)@Rx(.6);u.pose(3.,(-.74,-2.5,e4.FL),pi-.12,h=.95,pes=[(.16,.04,.092),(-.16,-.04,.092)],bracoD=(.03,.2,0,.25),bracoE=(.03,.2,0,.25),vento=(.5,.35,.05),vf=.7)
+        cam=camera((-.02,-6.75,1.30),(.06,-4.6,1.43),37,foco=L,fstop=5.);fg.ini();fg.tiro(L,.12,60,3.0,300);fg.tiro(L,.26,40,2.6,260);fg.fim(.24);po.ini(cam);e4.vento_chao(po,2.,24,5.,.22);po.fim()
+    return q
 if __name__=='__main__':e1.rodar(P,sys.argv[1:])

@@ -5,8 +5,9 @@ from PIL import Image,ImageDraw,ImageFilter
 from montagem import fonte
 W,H=1080,1920
 # (texto pequeno, texto grande, cor de realce, episodio): tudo entre y=250 e y=1670, que e o que aparece na grade 3:4
-T={'2':[('QUAL DELES É',96,(255,255,255)),('O REAL?',232,(255,196,60))],'3':[('100',340,(255,196,60)),('CONTRA 1',190,(255,255,255))]}
-BASE={'2':1130,'3':1180}
+T={'2':[('QUAL DELES É',96,(255,255,255)),('O REAL?',232,(255,196,60))],'3':[('100',340,(255,196,60)),('CONTRA 1',190,(255,255,255))],
+   '4':[('QUANTO VALE A',104,(255,255,255)),('LIBERDADE?',210,(255,196,60))]}
+BASE={'2':1130,'3':1180,'4':1210}
 def arte(cena,ep,saida):
     b=cv2.resize(cv2.imread(cena),(W,H),interpolation=cv2.INTER_LANCZOS4).astype(np.float32);b+=.5*(b-cv2.GaussianBlur(b,(0,0),1.8))
     q=np.clip(cv2.GaussianBlur(np.clip(b,0,255),(0,0),4)-165,0,None)*1.5;b+=cv2.GaussianBlur(q,(0,0),14)*.6+cv2.GaussianBlur(q,(0,0),50)*.5
