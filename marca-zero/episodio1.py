@@ -54,7 +54,7 @@ def _(D):   # cacador minusculo na crista, planeta gigante
     ceu(sol_az=.55,sol_el=.24,forca=4.5,planeta=(pi/2+.10,.30,3000,820));Terreno(crista,0,0);z=Z(crista);c=Cacador();po=Po(24)
     def q(t):
         x=-3.4+1.35*t;pos=V((x,.6*math.sin(x*.12),0));k=smooth(t,0,D)
-        cam=camera((lerp(-2.5,1.2,k),lerp(-15.5,-10.5,k),z(0,-12)+lerp(1.2,2.3,k)),(lerp(-.6,1.2,k),0,z(0,0)+lerp(3.1,2.2,k)),36)
+        cam=camera((lerp(-2.8,3.0,k),lerp(-15.5,-10.5,k),z(0,-12)+lerp(1.2,2.3,k)),(lerp(-1.4,3.4,k),0,z(0,0)+lerp(3.1,2.2,k)),36)
         andar(c,t,pos,-pi/2,x+10,z,vento=(-.75,-.3,.05),vf=1.1);po.ini(cam);po.passos(x+10,1.35,1.35,V((-10,0,0)),-pi/2,z,8,.45,.6,(-.6,0,.1));po.fim()
     return q
 def costelas(z,ys,abre=7.,h=12,so=0):
