@@ -1,21 +1,24 @@
 # Nessa cidade, ninguém olha para a própria sombra — Episódio 1
 
-Curta vertical (1080x1920, 24 fps) para TikTok/Reels, renderizado em 3D no Blender (Cycles).
+Curta vertical (1080x1920, 24 fps, 1min27) para TikTok/Reels, em animação 2D com bonecos bobos de olho esbugalhado.
 
 - `video-sombra-ep1.mp4` — vídeo final
 - `ROTEIRO.md` — roteiro, gancho do episódio 2 e sugestão de legenda para o post
+- `audio/` — narração, falas e efeitos do ElevenLabs, com o tempo de cada palavra
 - `src/` — código que gera o vídeo
-
-## Créditos
-- Personagens e captura de movimento: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (licença MIT)
-- Vozes: ElevenLabs — narrador "Lax Whisper", Lia "Shaiane"
-- Passos e impacto: ElevenLabs Sound Effects. Trilha: síntese própria (`src/audio.py`)
-- Fontes: Inter e Anton (OFL)
+- `src-3d/` — primeira versão, em 3D (abandonada; não gera o vídeo atual)
 
 ## Refazer o vídeo
-1. `src/conv.py` e `src/anim2npz.py`: convertem os FBX do Rocketbox (ajuste os caminhos no topo).
-2. `src/textures.py <lib>/tex`: gera as texturas da cidade.
-3. `src/render.py s01 --res .8 --spp 7 --out <pasta>/s01`: renderiza um plano (`s01` a `s32`, em `src/shots.py`).
-4. `src/audio.py <pasta de áudio>` e `src/montar.py <trabalho> <quadros> <saida.mp4>`: mixagem e montagem.
+Copie `audio/` para uma pasta de trabalho, coloque `Anton.ttf` e `Inter-Black.otf` em `<trabalho>/fonts/` e rode:
 
-Requer Python 3.11, `bpy==4.5.18`, numpy, scipy, pillow e ffmpeg.
+    SOMBRA_TRABALHO=<trabalho> PY=python3 src/fazer.sh <trabalho> <saida.mp4>
+
+- `toon.py`: bonecos, sombras e cenários · `planos.py`: os 32 planos e o cartão final
+- `render2d.py`: gera os quadros (`--folha` faz uma folha de miniaturas) · `audio.py`: trilha e mixagem · `montar.py`: legendas e montagem
+
+Requer Python 3.11, skia-python, numpy, scipy e ffmpeg.
+
+## Créditos
+- Vozes: ElevenLabs — narrador "Lax Whisper", Lia "Shaiane"
+- Passos e impacto: ElevenLabs Sound Effects. Música e efeitos de desenho: síntese própria (`src/audio.py`)
+- Fontes: Inter e Anton (OFL)

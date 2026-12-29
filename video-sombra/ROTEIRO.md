@@ -32,4 +32,4 @@
 ## Legenda sugerida para o post
 > Em Vésper só existe uma regra: nunca olhe pra sua sombra. O Davi quebrou. 👁️ Parte 2?
 >
-> #terror #historiasdeterror #suspense #animacao3d #misterio #curta
+> #terror #historiasdeterror #suspense #animacao #desenhoanimado #misterio #curta
