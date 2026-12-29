@@ -1,7 +1,7 @@
 """montar.py <trabalho> <lista.txt> <saida.mp4>: junta os trechos, legenda palavra a palavra e áudio."""
 import json,subprocess,sys,os,re
 W,FR,OUT=sys.argv[1:4]
-END=88.0  # 87,4 s de episódio + capa
+END=87.4; CAPA=.5  # legenda só depois da capa
 # legendas
 SH=6.3; w=json.load(open(f'{W}/audio/words.json')); w=w.get('words',w) if isinstance(w,dict) else w; L=[]; br=False
 for x in w:
@@ -27,6 +27,8 @@ for i,g in enumerate(G):
     for j,x in enumerate(g):
         a=x[0] if j else g[0][0]-.03; b=g[j+1][0] if j+1<len(g) else e
         hl=r'{\c&H2BC8FF&}' if x[3]=='N' else r'{\c&H5050FF&}'
+        if b<=CAPA: continue
+        a=max(a,CAPA)
         s=' '.join((hl+y[2].upper()+r'{\r}') if y is x else y[2].upper() for y in g)
         pop=r'\fscx112\fscy112\t(0,90,\fscx100\fscy100)' if j==0 else ''
         s=s.replace(r'{\r}',r'{\c&HFFFFFF&}' if x[3]=='N' else r'{\c&HF5E3C0&}')
