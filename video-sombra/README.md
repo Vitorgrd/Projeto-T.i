@@ -1,18 +1,21 @@
-# Nessa cidade, ninguém olha para a própria sombra — Episódio 1
+# Nessa cidade, ninguém olha para a própria sombra
 
-Curta vertical (1080x1920, 24 fps, 1min27) para TikTok/Reels, em animação 2D com bonecos bobos de olho esbugalhado.
+Série vertical (1080x1920, 24 fps; ep. 1 com 1min27, ep. 2 com 1min37) para TikTok/Reels, em animação 2D com bonecos bobos de olho esbugalhado.
 
 - `video-sombra-ep1.mp4` — vídeo final (a capa é o primeiro quadro e fica meio segundo)
+- `video-sombra-ep2.mp4` e `thumb-ep2.png` — episódio 2 e sua capa, também no primeiro meio segundo
 - `thumb.png` — capa 1080x1920, com título dentro do corte 3:4 do perfil
-- `ROTEIRO.md` — roteiro, gancho do episódio 2 e sugestão de legenda para o post
-- `audio/` — narração, falas e efeitos do ElevenLabs, com o tempo de cada palavra
+- `ROTEIRO.md` e `ROTEIRO-EP2.md` — roteiros, gancho do episódio 2 e sugestão de legenda para o post
+- `audio/` e `audio2/` — narração, falas e efeitos do ElevenLabs, com o tempo de cada palavra
 - `src/` — código que gera o vídeo
 - `src-3d/` — primeira versão, em 3D (abandonada; não gera o vídeo atual)
 
 ## Refazer o vídeo
-Copie `audio/` para uma pasta de trabalho, coloque `Anton.ttf` e `Inter-Black.otf` em `<trabalho>/fonts/` e rode:
+Copie `audio/` (e `audio2/`) para uma pasta de trabalho, coloque `Anton.ttf` e `Inter-Black.otf` em `<trabalho>/fonts/` e rode:
 
     SOMBRA_TRABALHO=<trabalho> PY=python3 src/fazer.sh <trabalho> <saida.mp4>
+
+Para o episódio 2, coloque `EP=2` na frente do comando (usa `planos2.py`, `audio2.py` e `thumb2.py`).
 
 - `toon.py`: bonecos, sombras e cenários · `planos.py`: os 32 planos e o cartão final
 - `render2d.py`: gera os quadros (`--folha` faz uma folha de miniaturas) · `thumb.py`: capa · `audio.py`: trilha e mixagem · `montar.py`: legendas e montagem

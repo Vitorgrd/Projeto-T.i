@@ -1,17 +1,21 @@
 """montar.py <trabalho> <lista.txt> <saida.mp4>: junta os trechos, legenda palavra a palavra e áudio."""
 import json,subprocess,sys,os,re
 W,FR,OUT=sys.argv[1:4]
-END=87.4; CAPA=.5  # legenda só depois da capa
+CAPA=.5  # legenda só depois da capa
 # legendas
-SH=6.3; w=json.load(open(f'{W}/audio/words.json')); w=w.get('words',w) if isinstance(w,dict) else w; L=[]; br=False
+EP=os.environ.get('EP','1'); AU='audio' if EP=='1' else 'audio'+EP
+# por episódio: duração, atrasos da narração (a partir de, soma) e falas da Lia (início, palavras)
+CFG={'1':(87.4,[(57.1,6.3)],[(57.15,[(.16,.9,'Davi...'),(1.6,1.76,'sou'),(1.92,2.5,'eu,'),(2.64,2.72,'a'),(2.8,3.6,'Lia.'),(3.92,4.08,'Eu'),(4.16,4.4,'ainda'),(4.48,4.6,'tô'),(4.64,4.8,'aqui'),(4.88,5.84,'embaixo...')]),(81.2,[(.16,1.1,'Davi...'),(1.6,2.45,'CORRE!')])]),
+'2':(96.6,[(23.5,8.6),(53.7,10.4)],[(23.35,[(.16,.96,'Davi...'),(1.68,1.76,'eu'),(1.84,2.08,'não'),(2.16,2.32,'sou'),(2.36,2.4,'a'),(2.48,2.72,'sua'),(2.76,3.48,'sombra.'),(3.76,3.92,'Sou'),(4.08,4.64,'eu,'),(4.68,4.72,'a'),(4.8,5.68,'Lia.'),(5.81,5.84,'Eu'),(5.92,6.2,'tomei'),(6.24,6.27,'o'),(6.29,6.56,'lugar'),(6.64,6.96,'dela'),(7.04,7.12,'pra'),(7.2,7.44,'ficar'),(7.55,7.76,'perto'),(7.8,7.84,'de'),(7.92,8.72,'você.')]),
+ (86.2,[(.08,.84,'Davi...?'),(1.76,1.84,'Se'),(1.92,2.16,'você'),(2.24,2.4,'tá'),(2.45,2.56,'aí'),(2.64,3.36,'fora...'),(3.76,3.92,'quem'),(4,4.08,'é'),(4.2,4.32,'esse'),(4.4,4.48,'aqui'),(4.56,4.64,'do'),(4.68,4.8,'meu'),(4.84,5.52,'lado?')])])}
+END,AT,FALAS=CFG[EP]; w=json.load(open(f'{W}/{AU}/words.json')); w=w.get('words',w) if isinstance(w,dict) else w; L=[]; br=False
 for x in w:
     s=x['text'].strip()
     if x.get('type','word')!='word' or not s: continue
     if s.startswith('['): br=True
-    if not br: a=x['start']; d=SH if a>57.1 else 0; L.append((a+d,x['end']+d,s,'N'))
+    if not br: a=x['start']; d=max([0]+[k for q,k in AT if a>q]); L.append((a+d,x['end']+d,s,'N'))
     if s.endswith(']'): br=False
-for a,b,s in((.16,.9,'Davi...'),(1.6,1.76,'sou'),(1.92,2.5,'eu,'),(2.64,2.72,'a'),(2.8,3.6,'Lia.'),(3.92,4.08,'Eu'),(4.16,4.4,'ainda'),(4.48,4.6,'tô'),(4.64,4.8,'aqui'),(4.88,5.84,'embaixo...')): L.append((a+57.15,b+57.15,s,'L'))
-for a,b,s in((.16,1.1,'Davi...'),(1.6,2.45,'CORRE!')): L.append((a+81.2,b+81.2,s,'L'))
+for q,ps in FALAS: L+=[(a+q,b+q,s,'L') for a,b,s in ps]
 L.sort(); G=[]; g=[]
 for x in L:
     if g and (x[3]!=g[-1][3] or len(g)>=4 or sum(len(y[2])+1 for y in g)+len(x[2])>15 or re.search(r'[.!?:,]$',g[-1][2]) or x[0]-g[-1][1]>.5): G.append(g); g=[]
@@ -36,4 +40,4 @@ for i,g in enumerate(G):
         A.append(f'Dialogue: 0,{T(max(0,a))},{T(b)},{x[3]},,0,0,0,,{{\\pos(540,{Y}){pop}}}{s}')
 open(f'{W}/leg.ass','w').write('\n'.join(A))
 vf=f"ass={W}/leg.ass:fontsdir={W}/fonts,format=yuv420p"
-subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',FR,'-i',f'{W}/audio/mix.wav','-map','0:v','-map','1:a','-vf',vf,'-af','loudnorm=I=-14:TP=-1.5:LRA=11','-r','24','-c:v','libx264','-preset','medium','-crf','17','-maxrate','12M','-bufsize','24M','-c:a','aac','-b:a','192k','-ar','48000','-t',str(END),'-movflags','+faststart',OUT],check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',FR,'-i',f'{W}/{AU}/mix.wav','-map','0:v','-map','1:a','-vf',vf,'-af','loudnorm=I=-14:TP=-1.5:LRA=11','-r','24','-c:v','libx264','-preset','medium','-crf','17','-maxrate','12M','-bufsize','24M','-c:a','aac','-b:a','192k','-ar','48000','-t',str(END),'-movflags','+faststart',OUT],check=True)

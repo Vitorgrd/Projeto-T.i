@@ -2,8 +2,13 @@
 import os,sys,subprocess,numpy as np,skia,wave
 import toon,planos
 from toon import W,H
-A=os.environ.get('SOMBRA_TRABALHO','.')+'/audio/lia.wav'
-w=wave.open(A); x=np.abs(np.frombuffer(w.readframes(w.getnframes()),'int16').astype(float)); n=w.getframerate()//24; e=np.array([x[i:i+n].mean() for i in range(0,len(x),n)]); planos.LAB[:]=[0]*4+list(np.clip(e/np.percentile(e,92),0,1))   # fala entra 0,15 s depois do corte
+EP=os.environ.get('EP','1'); AU=os.environ.get('SOMBRA_TRABALHO','.')+('/audio/' if EP=='1' else f'/audio{EP}/')
+def env(nome):   # quanto a boca abre em cada quadro
+    w=wave.open(AU+nome); x=np.abs(np.frombuffer(w.readframes(w.getnframes()),'int16').astype(float)); n=w.getframerate()//24; e=np.array([x[i:i+n].mean() for i in range(0,len(x),n)]); return list(np.clip(e/np.percentile(e,92),0,1))
+if EP=='1': planos.LAB[:]=[0]*4+env('lia.wav')   # fala entra 0,15 s depois do corte
+else:
+    import planos2; planos=planos2; planos.LAB[:]=[0]*(100*24)
+    for f,a in(('lia.wav',23.35),('lia2.wav',86.2)): e=env(f); k=round(a*24); planos.LAB[k:k+len(e)]=e
 def quadro(T,s=1):
     sf=skia.Surface(int(W*s),int(H*s)); c=sf.getCanvas(); c.scale(s,s); k=max(i for i,q in enumerate(planos.CUTS[:-1]) if T>=q-1e-6); t=T-planos.CUTS[k]; toon.SEED=int(T*8)
     c.save(); planos.PL[k](c,t,planos.CUTS[k+1]-planos.CUTS[k]); c.restoreToCount(1); return sf
