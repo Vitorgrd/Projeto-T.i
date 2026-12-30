@@ -33,9 +33,7 @@ t=.15;TLN=[];parts=[];prev=None
 for i,(sc,txt) in enumerate(L):
     f=f"seg/{i:02d}_{PICK[i]}"; ws=json.load(open(f+".json")); y,_=librosa.load(f+".wav",sr=SR)
     a=max(0,ws[0][1]-.12); b=min(len(y)/SR,ws[-1][2]+.22)
-    yy,_=librosa.load(f+".wav",sr=16000); pp=librosa.yin(yy,fmin=60,fmax=350,sr=16000); rr=librosa.feature.rms(y=yy)[0]; f0=np.median(pp[rr>rr.max()*.25])
-    nr=(148/f0)**.75
-    subprocess.run(["ffmpeg","-v","error","-y","-ss",str(a),"-t",str(b-a),"-i",f+".wav","-af",f"rubberband=pitch={nr:.4f}:formant=preserved,rubberband=pitch=0.76:tempo={RATE}:formant=shifted,aresample={SR}","n.wav"],check=True)
+    subprocess.run(["ffmpeg","-v","error","-y","-ss",str(a),"-t",str(b-a),"-i",f+".wav","-af",f"rubberband=tempo={RATE},aresample={SR}","n.wav"],check=True)
     n,_=sf.read("n.wav"); n=n/np.sqrt(np.mean(n**2))*.12; k=min(len(n),900); n[:400]*=np.linspace(0,1,400); n[-k:]*=np.linspace(1,0,k)
     sp=[({"Xugue":"Suge","Naite,":"Knight,"}.get(w,w),t+(s-a)/RATE,t+(e-a)/RATE) for w,s,e in align(txt,ws)]
     cap=[];g=[]
@@ -52,7 +50,7 @@ TLN[-1]["e"]=DUR
 json.dump(dict(dur=DUR,tl=TLN),open("timeline.json","w"),ensure_ascii=False)
 N=int(DUR*SR);v=np.zeros(N)
 for s,n in parts: i=int(s*SR); v[i:i+len(n)]+=n[:N-i]
-low=sosfilt(sos(2,130,"low"),v); v=np.tanh((v+.45*low)*1.6)*.62
+v=v*.95
 # trilha original 88 bpm (boom bap + g-funk)
 rg=np.random.default_rng(7); bt=60/88; m=np.zeros(N)
 def put(x,s,g=1.,buf=None):
