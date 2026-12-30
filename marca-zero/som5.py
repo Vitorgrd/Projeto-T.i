@@ -38,7 +38,7 @@ def montar(TL,fala,total,saida):
     for i,x_ in enumerate((1.0,1.55,2.05,2.5,2.9)):lente(q+x_-.35,0,.14);lente(q+x_,1,.28);fx.add(verb(bip(523*2**([0,4,7,11,12][i]/12),.7),GRANDE,.6),q+x_,.13,.6*(-1)**i)
     q=I('C7')
     for k in range(6):fx.add(bp(ruido(1.6),200,2200)*env(1.6,.6,.6),q+.1+k*.55,.30,.8*(-1)**k)
-    fx.add(sibilo(1.5),q+.3,.35);tiro(q+1.27,-.2);fx.add(verb(lamp(),SALA,.4),q+1.55,.9);fx.add(impacto(2.2),q+3.05,1.1);fx.add(areia(1.3),q+3.05,.8);fx.add(verb(impacto(3.),GRANDE,.6),q+3.7,.35,.6)
+    fx.add(sibilo(1.5),q+.3,.35);tiro(q+1.27,-.2);fx.add(verb(lamp(),SALA,.4),q+1.55,.9);fx.add(impacto(1.1),q+3.05,.8);fx.add(areia(.7),q+3.05,.5)
     # D: o dia
     q=I('D1');fx.add(passo(True),q+2.65,.22);fx.add(verb(passo(True),SALA,.3),q+3.5,.45);lente(q+3.55,1,.3);fx.add(verb(bip(587,1.)+bip(880,1.)*.6,GRANDE,.6),q+3.6,.14);tropel(I('D2'),F('D2'),.10,False,.56)
     for k in range(int(L('D3')/.64)):fx.add(passo(),I('D3')+.3+k*.64,.26,.2*(-1)**k)
@@ -70,7 +70,7 @@ def montar(TL,fala,total,saida):
     while t<I('C3')+.8:mus.add(tambor(45,.6),t,.45);mus.add(tambor(43,.6),t+.26,.30);t+=.92
     q=I('C3')+1.;mus.add(pad((38,45,50,54),F('C3')-q+.1,900,1.2),q,.42);tema(q+.2,[(62,.8),(66,.8),(69,.8),(74,2.4)],.8,.34);mus.add(subida(2.6),I('C4')+1.15-2.6,.8)
     q=I('C4')+1.17;mus.add(verb(metais((38,45,50,57,62),3.),GRANDE,.5),q,.9);mus.add(subida(2.5),I('C5')+.25,.7);q=I('C5')+2.76;mus.add(verb(metais((26,38,45,50,54,57),4.2),GRANDE,.6),q,1.1);d=I('C7')-q;mus.add(pad((38,45,50,54,62),d+.3,1100,1.5),q+.2,.46)
-    tema(I('C6')+.6,[(62,1),(66,1),(69,1),(73,1),(74,3)],.55,.30);q=I('C7');motor(q,q+3.0,138,[38,38,45,38,42,38,45,47],[(38,45,50),(43,50,55)],.75);mus.add(verb(metais((38,45,50,54,57),3.),GRANDE,.5),q+3.06,.9);mus.add(pad((38,45,54),I('D1')+.6-q-3.06,700,.2),q+3.06,.4)
+    tema(I('C6')+.6,[(62,1),(66,1),(69,1),(73,1),(74,3)],.55,.30);q=I('C7');motor(q,q+3.0,138,[38,38,45,38,42,38,45,47],[(38,45,50),(43,50,55)],.75);mus.add(verb(metais((38,45,50,54,57),3.),GRANDE,.5),q+3.06,.55);mus.add(pad((38,45,54),I('D1')+.6-q-3.06,700,.2),q+3.06,.4)
     # amanhecer: o tema inteiro em maior
     q=I('D1');b=.86;ac=[(38,45,54,57),(43,50,55,59),(35,42,50,54),(45,52,57,61)];e=fim+.1;k=0;t=q+.3
     while t<e:mus.add(pad(tuple(x_+12 for x_ in ac[k%4]),min(b*4.6,e-t+.3),1000+90*min(k,8),.9),t,.30+.02*min(k,6));mus.add(corda(ac[k%4][0],3.),t,.34);t+=b*4;k+=1

@@ -16,7 +16,7 @@ m.R={'A1':(5.0,[('z1',1.7,'fora',['Aquilo não é uma nave.','É o DONO.'],Z)]),
 'C3':(6.8,[('v4',1.2,'fora',['Toda coleira...','tem DUAS pontas.'],V),('v5',.55,'fora',['ZERO! AGORA!'],V)]),
 'C4':(3.0,[('k1',1.05,'fora',['KADÚM! (PAREM!)'],Z)]),
 'C5':(5.4,[]),'C6':(4.6,[]),
-'C7':(4.6,[('z6',3.35,'fora',['Te PEGUEI!'],Z)]),
+'C7':(4.6,[('z6',3.6,'fora',['Te PEGUEI!'],Z)]),
 'D1':(8.6,[('z7',1.2,'fora',['Essa aqui... não tem dono.'],Z),('v6',.9,'fora',['Contrato... perdido.'],V),('z8',.35,'fora',['O primeiro?'],Z),('v7',.4,'fora',['O primeiro.'],V)]),
 'D2':(6.6,[('z9',.9,'fora',['E agora, Vask?'],Z),('v8',.6,'fora',['Agora... a gente ESCOLHE.'],V)]),
 'D3':(9.8,[('n3',.8,'narra',['Meu nome é VASK.','Foram cem contratos,','cem capturas...','e UMA falha.'],N),('n4',.6,'narra',['A melhor coisa que eu já fiz.'],N)])}
