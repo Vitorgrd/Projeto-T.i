@@ -304,7 +304,7 @@ def _(D):   # uma lente sem dono
 @plano('D2',7.6)
 def _(D):   # cada um para um lado
     ceu(planeta=(pi/2-.30,.36,3000,560),**DIA);Terreno(poco,0,0);z=Z(poco);te=Templo();te.cor(AMB,0);c,zr,lh,lb,mk,u=elenco(True);po=Po(60);pinta(lh,DOU,4.5);pinta(lb,CIA,2.6);u.luz(.7);tr=tropa5(80,CIA,5.);r=tr.r;alt=lambda x,y:max(z(x,y),FL if math.hypot(x,y)<9.2 else -9)
-    Ruina(62,250,58,2.45,.25,-.5,-6);Ruina(-27,120,14.5,1.8,-.4,-.7,-4);luz('AREA',(.4,-10.,4.),(0,-4.7,1.),260,(1.,.80,.62),3.)
+    Ruina(62,250,58,2.45,.25,-.5,-6);luz('AREA',(.4,-10.,4.),(0,-4.7,1.),260,(1.,.80,.62),3.)
     for o in bpy.data.objects:
         if o.name.startswith(('selo','tx')) and o not in(u.s.a,u.s.t):o.hide_render=True
     W=[(pi/2+((j*.618)%1.-.5)*2.6,2.2+9.*((j*.379)%1.)) for j in range(80)]
