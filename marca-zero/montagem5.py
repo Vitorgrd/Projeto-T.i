@@ -3,7 +3,7 @@ import numpy as np, montagem as m
 m.SOM='som5';m.CONT='FIM';m.TXT=('EPISÓDIO 5  ·  FINAL','Obrigado por assistir','“Agora a gente escolhe.”');m.TIT=lambda TL:(TL['A3'][0]+.2,TL['A3'][0]+3.4)
 m.ORDEM=['A1','A2','A3','B1','B2','B3','B4','B5','C1','C2','C3','C4','C5','C6','C7','D1','D2','D3']
 V,Z,O,U,N='VASK','ZERO','A MARCA','UM',''
-m.R={'A1':(5.0,[('z1',1.7,'fora',['Aquilo não é uma nave.','É o DONO.'],Z)]),
+m.R={'A1':(5.0,[('z1',2.1,'fora',['Aquilo não é uma nave.','É o DONO.'],Z)]),
 'A2':(5.6,[('o1',1.0,'alien',['Cento e um... venha.','Volte pra CASA.'],O)]),
 'A3':(5.8,[('n1',.7,'narra',['Cem cópias. Um dono.','E eu... cego de um OLHO.'],N)]),
 'B1':(8.0,[('u1',.5,'dentro',['Ele não quer te matar, Vask.','Ele quer se COMPLETAR.'],U),('z2',.5,'fora',['O anel é cortado...','porque falta uma PEÇA.'],Z)]),

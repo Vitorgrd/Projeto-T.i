@@ -15,7 +15,7 @@ def montar(TL,fala,total,saida):
     noite_=F('C7');fx.add(vento(noite_)*env(noite_,.05,.4)[:,None],0,.34);d=fim-I('D1');fx.add(vento(d)*env(d,1.2,.4)[:,None],I('D1'),.22)
     d=I('C5')+2.7;x=tt(d);fx.add((np.sin(2*np.pi*37*x)+.5*np.sin(2*np.pi*55.5*x)+.25*np.sin(2*np.pi*74.3*x))*(.8+.2*np.sin(x*1.9))*env(d,.1,.3),0,.13)
     # A: a coluna desce; a marcha dos cem
-    fx.add(varre(1.0,900,60,.6)*env(1.,.4,.1),.15,.12);fx.add(impacto(3.5),1.12,1.35);fx.add(areia(2.4),1.15,.9);zumbe(1.15,I('B5')-1.15,48,.045,.1)
+    fx.add(varre(1.0,900,60,.6)*env(1.,.4,.1),.15,.12);fx.add(impacto(1.5),1.12,1.05);fx.add(areia(1.0),1.15,.45);zumbe(1.15,I('B5')-1.15,48,.045,.1)
     q=I('A3');d=L('A3');tropel(q+.2,q+d,.24,False,.52);fx.add(lp(ruido(d),150)*env(d,1.2,.3),q,.55)
     for k in range(int(d/1.04)):fx.add(tambor(48,.7),q+.4+k*1.04,.42)
     # B: a peca, a chave, a escolha
