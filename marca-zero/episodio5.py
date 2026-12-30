@@ -304,7 +304,7 @@ def _(D):   # uma lente sem dono
 @plano('D2',7.6)
 def _(D):   # cada um para um lado
     ceu(planeta=(pi/2-.30,.36,3000,560),**DIA);Terreno(poco,0,0);z=Z(poco);te=Templo();te.cor(AMB,0);c,zr,lh,lb,mk,u=elenco(True);po=Po(60);pinta(lh,DOU,4.5);pinta(lb,CIA,2.6);u.luz(.7);tr=tropa5(80,CIA,5.);r=tr.r;alt=lambda x,y:max(z(x,y),FL if math.hypot(x,y)<9.2 else -9)
-    Ruina(62,250,58,1.95,.25,0.,-6);Ruina(-75,330,40,1.1,-.4,.5,-10);luz('AREA',(.4,-10.,4.),(0,-4.7,1.),260,(1.,.80,.62),3.)
+    Ruina(62,250,58,2.45,.25,-.5,-6);Ruina(-27,120,14.5,1.8,-.4,-.7,-4);luz('AREA',(.4,-10.,4.),(0,-4.7,1.),260,(1.,.80,.62),3.)
     for o in bpy.data.objects:
         if o.name.startswith(('selo','tx')) and o not in(u.s.a,u.s.t):o.hide_render=True
     W=[(pi/2+((j*.618)%1.-.5)*2.6,2.2+9.*((j*.379)%1.)) for j in range(80)]
@@ -318,7 +318,7 @@ def _(D):   # cada um para um lado
     return q
 @plano('D3',11.0)
 def _(D):   # a crista do primeiro episodio, agora com tres
-    ceu(sol_az=.55,sol_el=.24,forca=4.5,planeta=(pi/2+.10,.30,3000,820));Terreno(crista,0,0);z=Z(crista);c,zr,lh,lb,mk,u=elenco(True);pinta(lh,DOU,4.5);po=Po(48);Ruina(58,320,74,2.0,.22,0.,-6);Ruina(-78,400,46,1.15,-.35,.45,-10)
+    ceu(sol_az=.55,sol_el=.24,forca=4.5,planeta=(pi/2+.10,.30,3000,820));Terreno(crista,0,0);z=Z(crista);c,zr,lh,lb,mk,u=elenco(True);pinta(lh,DOU,4.5);po=Po(48);Ruina(58,320,74,2.5,.22,-.5,-6);Ruina(-29,150,17.2,1.85,-.35,-.7,-5)
     def q(t):
         k=smooth(t,0,D);cam=camera((lerp(-2.8,3.6,k),lerp(-13.5,-17.5,k),z(0,-12)+lerp(1.2,2.9,k)),(lerp(-1.2,3.8,k),0,z(0,0)+lerp(2.6,3.6,k)),36);po.ini(cam)
         for ch,x0,f,kw in((c,-1.6,0.,{}),(zr,-3.4,.55,dict(cabeca=(-.05,.35*smooth(t,3.,3.6)*(1-smooth(t,5.,5.6)),0))),(u.c,-5.2,.2,{})):
