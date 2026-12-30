@@ -154,12 +154,13 @@ def _(D):   # dois contra cem
         n.po.fim()
     return q
 # ================================================= ATO 3
-def alto(dist,R,planeta=(AZ,EL,3000,560),an=1.,po=50,sol=.10):
+def alto(dist,R,planeta=(AZ,EL,3000,560),an=1.,po=50,sol=.10,az=2.2):
     """la em cima: so ceu, anel, vask"""
-    ceu(sol_az=2.2,sol_el=sol,forca=4.4,planeta=planeta,topo=(.012,.035,.075),hor=(.55,.22,.12));FOG['on']=False;c,z,lh,lb,mk,_u=elenco(False);z.esconder();escurece(.55);pinta(lh,CIA,0);pinta(lb,CIA,2.6);n=NS(c=c,z=z,lh=lh,lb=lb,ma=Marca(),po=Po(po),N=Anel(AZ,EL,dist,R))
+    ceu(sol_az=az,sol_el=sol,forca=4.4,planeta=planeta,topo=(.012,.035,.075),hor=(.55,.22,.12));FOG['on']=False;c,z,lh,lb,mk,_u=elenco(False);z.esconder();escurece(.55);pinta(lh,CIA,0);pinta(lb,CIA,2.6);n=NS(c=c,z=z,lh=lh,lb=lb,ma=Marca(),po=Po(po),N=Anel(AZ,EL,dist,R))
     for o in bpy.data.objects:
         if o.name.startswith(('selo','tx')):o.hide_render=True
     n.N.set(1.,3.,1.);n.an=luz('SUN',(0,0,0),-DIR,an,LAR);n.an.data.angle=.25;return n
+lo_=lambda o:o.matrix_world.translation.copy()
 FLU=dict(h=.95,pes=[(.10,.02,.05),(-.10,-.10,.0)],pes_rot=(-.5,-.7),bracoD=(.05,.55,0,.3),bracoE=(-.05,.6,0,.3),cabeca=(.24,0,0),coluna=(-.10,0,0),vento=(.55,-.55,.15),vf=.9)
 @plano('C1',6.0)
 def _(D):   # subindo, maior que o mundo
@@ -193,10 +194,10 @@ def _(D):   # diante do nucleo
     return q
 @plano('C3',7.6)
 def _(D):   # toda coleira tem duas pontas
-    n=alto(150.,58.,planeta=(-pi/2-.35,.10,3000,900),an=3.4,po=30,sol=.12);n.N.c.hide_render=True;n.N.set(0,0,0);fe=Fechos();pc=pedaco();ll=Lente([pc],'luz_verm');rl=luz('POINT',(0,0,0),(0,0,1),0,VER,.05);TZ=4.7;semv=0
+    n=alto(150.,58.,planeta=(-pi/2-.35,.10,3000,900),an=3.4,po=30,sol=.12,az=-1.15);n.N.c.hide_render=True;n.N.set(0,0,0);fe=Fechos();pc=pedaco();ll=Lente([pc],'luz_verm');rl=luz('POINT',(0,0,0),(0,0,1),0,VER,.05);TZ=4.7;semv=0
     def q(t):
         a=smooth(t,.5,1.5);s=smooth(t,TZ-.35,TZ);k=smooth(t,0,D);g=smooth(t,TZ,TZ+.5);cz=.12*math.sin(t*1.3);m=T(0,0,cz)@Rz(.06*math.sin(t*.8));kw=dict(FLU);kw.update(cabeca=(-.30*a*(1-s)+.14*s+.04,.05,.0),bracoD=(.05-.2*s,.55+.3*s,0,.3+.3*s),coluna=(-.04+.12*a-.20*s,0,0));ar(n.c,t,m,**kw);mao=n.c.Tq@V((-.32,.05,-.02));mao=mao.lerp(n.c.Tq@V((-.10,.42,.24)),a);mao=mao.lerp(n.c.Tq@V((-.20,.38,.80)),s);kw.pop('bracoE');ar(n.c,t,m,maoE=mao,poloE=(-.9,-.2,-.5),maorE=(1.3*a*(1-s)+.2*s,0,0),**kw);n.ma.set(n.c,1.+.2*math.sin(t*6))
-        f=(1.1+.5*math.sin(t*13))*(1+3.*g);pinta(ll,VER,f);pc.matrix_world=n.c.p['maoE'].matrix_world@T(.0,.055,-.115)@Rx(.6);rl.location=pc.matrix_world@V((0,.12,.12));rl.data.energy=.8*f;fe.set(V((0,0,1.1+cz)),t,.8+.2*k,2.6);H=n.c.C@V((.03,.2,.14));cam=camera((lerp(.55,.10,k),lerp(2.75,2.15,k),lerp(1.25,1.32,k)),(lerp(-.05,-.06,k),0,lerp(1.38,1.46,k)+cz),lerp(33,38,k),treme=.02+.06*s,t=t*1.5,foco=H.lerp(pc.matrix_world.translation,a*(1-s)),fstop=4.);n.po.ini(cam);n.po.fim()
+        f=(1.1+.5*math.sin(t*13))*(1+3.*g);pinta(ll,VER,f);pc.matrix_world=n.c.p['maoE'].matrix_world@T(.0,.055,-.115)@Rx(.6);rl.location=pc.matrix_world@V((0,.12,.12));rl.data.energy=.8*f;fe.set(V((0,0,1.1+cz)),t,.8+.2*k,2.6);H=n.c.C@V((.03,.2,.14));cam=camera((lerp(.55,.10,k),lerp(2.75,2.15,k),lerp(1.25,1.32,k)),(lerp(-.05,-.06,k),0,lerp(1.38,1.46,k)+cz),lerp(33,38,k),treme=.02+.06*s,t=t*1.5,foco=H.lerp(pc.matrix_world.translation,a*(1-s)),fstop=4.);lo=pc.matrix_world.translation.copy()+(V(cam)-lo_(pc)).normalized()*.05;pc.matrix_world=T(*lo)@(V(cam)-lo).to_track_quat('Z','Y').to_matrix().to_4x4()@S(1.25);rl.location=lo+(V(cam)-lo).normalized()*.14;rl.data.energy=1.6*f;n.po.ini(cam);n.po.fim()
     return q
 @plano('C4',3.2)
 def _(D):   # KADUM

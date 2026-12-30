@@ -37,13 +37,13 @@ def fonte(sz,p='Inter-ExtraBold'):
     from PIL import ImageFont;return ImageFont.truetype(f'/usr/share/fonts/opentype/inter/{p}.otf',sz)
 def rotulo(txt,quem):
     from PIL import Image,ImageDraw,ImageFilter
-    al=quem=='ORRUN';f=fonte(66 if len(txt)<24 else 58,'Inter-ExtraBoldItalic' if al else 'Inter-ExtraBold');im=Image.new('RGBA',(1080,300));d=ImageDraw.Draw(im);ws=txt.split(' ');sp=d.textlength(' ',font=f);L=[[]]
+    al=quem in('ORRUN','A MARCA');f=fonte(66 if len(txt)<24 else 58,'Inter-ExtraBoldItalic' if al else 'Inter-ExtraBold');im=Image.new('RGBA',(1080,300));d=ImageDraw.Draw(im);ws=txt.split(' ');sp=d.textlength(' ',font=f);L=[[]]
     for w in ws:
         if L[-1] and sum(d.textlength(q,font=f)+sp for q in L[-1]+[w])>900:L.append([])
         L[-1].append(w)
     y=70
     if quem:
-        g=fonte(32,'Inter-Bold');c={'VASK':(110,220,255),'ZERO':(255,170,60),'ORRUN':(110,255,225),'UM':(225,232,255),'???':(225,232,255)}[quem];s=quem+(' · traduzido do vesh' if al else '');d.text((540,34),s,font=g,fill=c+(255,),anchor='mm',stroke_width=3,stroke_fill=(0,0,0,220))
+        g=fonte(32,'Inter-Bold');c={'VASK':(110,220,255),'ZERO':(255,170,60),'ORRUN':(110,255,225),'UM':(225,232,255),'A MARCA':(255,120,70),'???':(225,232,255)}[quem];s=quem+(' · traduzido do vesh' if al else '');d.text((540,34),s,font=g,fill=c+(255,),anchor='mm',stroke_width=3,stroke_fill=(0,0,0,220))
     for l in L:
         W=sum(d.textlength(q,font=f) for q in l)+sp*(len(l)-1);x=540-W/2
         for w in l:
@@ -60,9 +60,10 @@ def titulo(k,final=False):
         r=150;d.arc((540-r,640-r,540+r,640+r),-50+360*0,-50+300*min(1,k*1.6),fill=la,width=26)
         if k>.45:d.ellipse((522,622,558,658),fill=la)
         if k>.3:d.text((540,900),'MARCA ZERO',font=fonte(128,'Inter-Black'),fill=(255,244,228,255),anchor='mm')
-        if k>.55:d.text((540,1010),'CONTINUA...',font=fonte(56,'Inter-Bold'),fill=(255,196,60,255),anchor='mm')
+        if k>.55:d.text((540,1010),CONT,font=fonte(56,'Inter-Bold'),fill=(255,196,60,255),anchor='mm')
         if k>.7:d.text((540,1180),TXT[1],font=fonte(46,'Inter-Bold'),fill=(200,200,200,255),anchor='mm');d.text((540,1250),TXT[2],font=fonte(64,'Inter-ExtraBoldItalic'),fill=(255,255,255,255),anchor='mm')
     a=np.array(im).astype(np.float32);k=a[...,3]/255;return a[...,:3]*k[...,None],k
+CONT='CONTINUA...'
 def efeito(f,p,u,d):
     if p=='C4':f+=np.clip(1-abs(u-1.62)/.12,0,1)*70
     if p=='B4':f+=np.clip(1-abs(u-1.16)/.05,0,1)*40

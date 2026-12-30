@@ -40,4 +40,11 @@ def _(D):   # a lente arrancada, alguem atras
         L=c.C@V((.034,.150,.142));g.location=c.C@V((.034,.23,.142));pc.matrix_world=c.p['maoE'].matrix_world@T(.0,.055,-.115)@Rx(.6);u.pose(3.,(-.74,-2.5,e4.FL),pi-.12,h=.95,pes=[(.16,.04,.092),(-.16,-.04,.092)],bracoD=(.03,.2,0,.25),bracoE=(.03,.2,0,.25),vento=(.5,.35,.05),vf=.7)
         cam=camera((-.02,-6.75,1.30),(.06,-4.6,1.43),37,foco=L,fstop=5.);fg.ini();fg.tiro(L,.12,60,3.0,300);fg.tiro(L,.26,40,2.6,260);fg.fim(.24);po.ini(cam);e4.vento_chao(po,2.,24,5.,.22);po.fim()
     return q
+@plano('E5',1.)
+def _(D):   # vask sobe para o anel
+    import episodio5 as e5
+    n=e5.noite(an=1.0,po=60);n.z.esconder();n.u.pose(3.,(0,40,-30),0.);luz('AREA',(1.2,-7.4,2.2),(0,-4.4,1.9),90,(1.,.60,.36),1.4);luz('AREA',(-1.6,-3.2,3.4),(0,-4.4,2.),70,(.35,.6,1.),.8)
+    def q(t):
+        n.co.set(1.);cam=camera((.35,-7.55,.92),(.02,-3.9,2.22),33,foco=(0,-4.6,2.),fstop=6.);n.c.pose(3.,(-.02,-4.75,1.02),.30,pes=[(.10,.02,.05),(-.10,-.10,.0)],pes_rot=(-.5,-.7),h=.95,bracoD=(.1,.75,0,.35),bracoE=(.0,.8,0,.35),cabeca=(.26,.10,0),coluna=(-.10,0,0),vento=(1.,-.35,-.12),vf=.9);n.ma.set(n.c,1.);n.mk();n.po.ini(cam);e5.redemoinho(n.po,3.,60,.3);n.po.fim()
+    return q
 if __name__=='__main__':e1.rodar(P,sys.argv[1:])
