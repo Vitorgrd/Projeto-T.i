@@ -32,7 +32,7 @@ def montar(TL,fala,total,saida):
     for k in range(4):fx.add(bip(1250,.07),q+1.4+k*.7,.07)
     d=1.3;fx.add(varre(d,200,1600,2.)*env(d,.4,.02),q+L('C3')-d,.11);q=I('C4');tropel(q,q+1.12,.5,True);fx.add(impacto(3.),q+1.17,1.15);fx.add(verb(varre(1.4,1500,120,.5)*env(1.4,.01,.8),GRANDE,.5),q+1.17,.24)
     q=I('C5')
-    for i in range(9):fx.add(verb(lamp()+tambor(80-4*i,.4),GRANDE,.4),q+.75+i*.20,.5,.7*np.sin(i*.8))
+    for i in range(9):fx.add(verb(lamp()+tambor(80-4*i,.35),GRANDE,.4),q+.75+i*.20,.5,.7*np.sin(i*.8))
     fx.add(subida(1.3),q+1.45,.5);fx.add(impacto(3.5),q+2.75,1.6);fx.add(verb(impacto(3.5),GRANDE,.6),q+2.95,.7);d=2.6;fx.add(lp(ruido(d),110)*exp(d,.9),q+2.75,3.);fx.add(rugido(2.4,38),q+3.0,.25)
     q=I('C6')
     for i,x_ in enumerate((1.0,1.55,2.05,2.5,2.9)):lente(q+x_-.35,0,.14);lente(q+x_,1,.28);fx.add(verb(bip(523*2**([0,4,7,11,12][i]/12),.7),GRANDE,.6),q+x_,.13,.6*(-1)**i)

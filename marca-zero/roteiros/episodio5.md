@@ -26,7 +26,7 @@ Virada: no meio (0:32). Fecha a série: sem gancho, cartela FIM.
 
 | Cena | Imagem | Fala |
 |---|---|---|
-| C1 | Vask, minúsculo, sobe até o anel, maior que o mundo. | **VASK (narração):** Cem contratos. Cem capturas. Eu nunca falhei. |
+| C1 | Vask, minúsculo, sobe até o anel, maior que o mundo. | **VASK (narração):** Cem contratos. Cem capturas. Nenhuma falha. |
 | C2 | Diante do núcleo. O anel começa a fechar em volta dele. | **A MARCA:** Vask orím... kontra vesh. *(Cento e um... contrato CUMPRIDO.)* |
 | C3 | Vask abre a mão: a lente vermelha arrancada, ainda acesa. | **VASK:** Toda coleira... tem DUAS pontas. ZERO! AGORA! |
 | C4 | No templo, Zero grita a ordem que ele mesmo escreveu. | **ZERO (em vesh):** KADÚM! *(PAREM!)* |

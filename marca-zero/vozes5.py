@@ -5,7 +5,7 @@ c,e,g=(.55,.40),(.85,.35),(1.15,.30)   # calmo, emocao, grito: (exaggeration, cf
 F=dict(z1=("Aquilo não é uma nave. É o dono.",e),n1=("Cem cópias. Um dono. E eu... cego de um olho.",c),
 u1=("Ele não quer te matar, Vask. Ele quer se completar.",c),z2=("O anel é cortado... porque falta uma peça.",e),u2=("A peça... é você.",c),
 v1=("Isso nunca foi uma marca. É uma chave!",e),z3=("Se o anel fechar, ele acorda milhões de você!",e),v2=("Então eu vou lá em cima.",c),z4=("Vask... você nunca falhou num contrato.",e),v3=("Eu sei. Tá na hora.",c),
-z5=("Eu devia ter voltado por você.",e),u3=("Briga comigo depois. Agora... atira!",g),n2=("Cem contratos. Cem capturas. Eu nunca falhei.",c),
+z5=("Eu devia ter voltado por você.",e),u3=("Briga comigo depois. Agora... atira!",g),n2=("Cem contratos. Cem capturas. Nenhuma falha.",c),
 v4=("Toda coleira... tem duas pontas.",e),v5=("Zero! Agora!",g),k1=("Cadúm!",g),z6=("Te peguei!",g),z7=("Essa aqui... não tem dono.",c),v6=("Contrato... perdido.",c),z8=("O primeiro?",e),v7=("O primeiro.",c),
 z9=("E agora, Vask?",e),v8=("Agora... a gente escolhe.",c),n3=("Meu nome é Vask. Foram cem contratos, cem capturas... e uma falha.",c),n4=("A melhor coisa que eu já fiz.",e))
 def corta(x,sr):
@@ -20,10 +20,10 @@ def gerar(ref,out,parte):
             if os.path.exists(o):continue
             torch.manual_seed(100*s+7);t=time.time();w=m.generate(tx,language_id='pt',audio_prompt_path=None if pronto else ref,exaggeration=ex,cfg_weight=cf,temperature=.75+.05*s).squeeze().numpy();pronto=1;sf.write(o,w,m.sr);print('OK',k,s,round(len(w)/m.sr,1),round(time.time()-t),flush=True)
 lim=lambda s:re.sub(r'[^a-z ]','',unicodedata.normalize('NFD',s.lower())).replace('vasque','vask').replace('sem ','cem ').split()
-def escolher(out,dst):
+def escolher(out,dst,parte='0/1'):
     import difflib;from faster_whisper import WhisperModel;from scipy.signal import resample_poly as rp
-    m=WhisperModel('small',device='cpu',compute_type='int8');os.makedirs(dst,exist_ok=True)
-    for k,(tx,_) in F.items():
+    m=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=1 if parte!='0/1' else 4);a_,n_=map(int,parte.split('/'));os.makedirs(dst,exist_ok=True)
+    for k,(tx,_) in list(F.items())[a_::n_]:
         L=[]
         for f in sorted(glob.glob(f'{out}/{k}_*.wav')):
             x,sr=sf.read(f);y=corta(x,sr);s=' '.join(q.text.strip() for q in m.transcribe(rp(y,2,3).astype(np.float32),language='pt')[0]);r=difflib.SequenceMatcher(None,' '.join(lim(tx)),' '.join(lim(s))).ratio();n=int(.05*sr);p=[]
