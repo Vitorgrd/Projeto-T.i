@@ -4,9 +4,9 @@ Série em 3 episódios para TikTok e Reels (1080x1920, 30 fps, movimento com mol
 
 | Episódio | Título | Duração |
 |---|---|---|
-| 1 | Sugada! | 1:06 |
+| 1 | Sugada! | 1:05 |
 | 2 | O Plano | 1:02 |
-| 3 | Vingança | 1:01 |
+| 3 | Vingança | 1:00 |
 
 - `videos/`: episódios prontos e capas
 - `src/roteiro.py`: falas e pausas
