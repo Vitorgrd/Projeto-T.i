@@ -1,6 +1,6 @@
 # A Vingança da Aranha
 
-Série em 3 episódios para TikTok e Reels (1080x1920, 24 fps, animação em 12 poses/s, estilo stop-motion).
+Série em 3 episódios para TikTok e Reels (1080x1920, 30 fps, movimento com molas e desfoque).
 
 | Episódio | Título | Duração |
 |---|---|---|

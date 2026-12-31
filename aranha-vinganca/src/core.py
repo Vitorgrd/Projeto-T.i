@@ -174,10 +174,25 @@ def seg(o,a,b,r=1):
 def ucyl(g,m,r1,r2,v=14):
     o=cyl(g,m,r1,1,bv=0,v=v,r2=r2); o.data.transform(T(0,0,.5)); return o
 
+# ---------- fisica simples: molas com inercia ----------
+FPS=30
+def hum(t,k=0): return (sin(t*1.13+k*2.1)+.6*sin(t*1.97+k*4.7+1)+.35*sin(t*3.1+k*1.3+2))/1.95
+class Mola:
+    """segue um alvo com aceleracao e leve ultrapassagem, como um corpo com peso"""
+    def __init__(s): s.x={};s.v={}
+    def reset(s): s.x.clear(); s.v.clear()
+    def __call__(s,k,alvo,w=14.,z=.8):
+        if isinstance(alvo,(tuple,list,V)): return tuple(s((k,i),a,w,z) for i,a in enumerate(alvo))
+        if k not in s.x or abs(alvo-s.x[k])>7: s.x[k]=float(alvo); s.v[k]=0.; return s.x[k]
+        n=4; h=1/FPS/n
+        for _ in range(n):
+            s.v[k]+=h*(w*w*(alvo-s.x[k])-2*z*w*s.v[k]); s.x[k]+=h*s.v[k]
+        return s.x[k]
+
 # ---------- CLOTILDE ----------
 class Spider:
     def __init__(s,g='aranha'):
-        s.g=g
+        s.g=g; s.m=Mola(); s.ft={}; s.vw=.5
         def mk(p):
             e=any((V((sx*.27,-.50,.12))-p).length<.30 for sx in(-1,1)); return e or (abs(p.x)<.25 and -.50<p.z<-.08 and p.y<-.25)
         s.head=sph(g,Mt['fur'],.62,seg=40); hair(s.head,5200,.13,Mt['fur'],.011,.03,1,mk)
@@ -209,11 +224,15 @@ class Spider:
         s.ban[0].data.transform(Sc(1,1,1.5))
         for k in(0,1):
             o=box('bandana',Mt['band2'],.17,.03,.6,bv=.012); o.data.transform(T(0,0,-.3)); s.ban.append(o)
-    def pose(s,p=(0,0,0),yaw=0,pitch=0,roll=0,h=.95,walk=None,look=(0,0),lid=0.,lidt=0.,low=0.,brow=0.,browt=0.,mouth=0.,smile=0,feet=None,sc=1.,squash=0.,headt=0.,t=0.,reach=1.45,root=None,flail=0.,bowroot=True):
+    def pose(s,p=(0,0,0),yaw=0,pitch=0,roll=0,h=.95,walk=None,look=(0,0),lid=0.,lidt=0.,low=0.,brow=0.,browt=0.,mouth=0.,smile=0,feet=None,sc=1.,squash=0.,headt=0.,t=0.,reach=1.45,root=None,flail=0.,bowroot=True,plant=True):
+        q=s.m; p=q('p',p,20,.9); yaw=q('yaw',yaw,11,.78); pitch=q('pitch',pitch,12,.75); roll=q('roll',roll,14,.8); look=q('look',look,24,.85); lid=q('lid',lid,48,1); lidt=q('lidt',lidt,16,.8); low=q('low',low,18,.9)
+        brow=q('brow',brow,15,.6); browt=q('browt',browt,15,.65); mouth=max(0,q('mouth',mouth,46,.9)); smile=q('smile',smile,12,.9); squash=q('squash',squash,17,.45); headt=q('headt',headt,10,.7); sc=q('sc',sc,40,1); flail=max(0,q('flail',flail,14,1))
+        fala=q('fala',mouth,9,.8); lyaw=q('lyaw',yaw,8,.32); lp=q('lp',p,9,.35)
         root=root if root is not None else T(*p)@R(yaw,'Z')@R(pitch,'X')@R(roll,'Y')@Sc(sc)
-        br=.02*sin(t*3.2); B=root@T(0,0,h+br)@Sc(1+squash*.5,1+squash*.5,1-squash)
-        H=B@R(headt,'Y'); s.H=H; s.B=B
-        put(s.head,H); A=B@T(0,.98,.28)@R(-.35+br,'X'); put(s.abd,A)
+        br=.022*sin(t*2.6); iv=(root.to_3x3().inverted()@(V(lp)-V(p))); iv=V([max(-.35,min(.35,c)) for c in iv]); idle=0. if flail>.3 else 1.
+        B=root@T(.055*hum(t,1)*idle-iv.x*.25,.04*hum(t,2)*idle-iv.y*.2,h+br+.035*fala*sin(t*9)-.05*fala)@R(.035*hum(t,3)*idle-iv.y*.35,'X')@R(.04*hum(t,4)*idle+iv.x*.35,'Y')@Sc(1+squash*.5,1+squash*.5,1-squash)
+        H=B@R(.07*hum(t*1.2,5)*idle+.10*fala*sin(t*4.1),'Z')@R(.05*fala*sin(t*6.3+1),'X')@R(headt+.05*fala*sin(t*3.3),'Y'); s.H=H; s.B=B
+        put(s.head,H); dy=max(-.6,min(.6,lyaw-yaw)); A=B@R(dy*.7,'Z')@T(iv.x*.5,.98+iv.y*.3,.28+iv.z*.5+.02*sin(t*2.6-.9))@R(-.35+br+iv.z*.5,'X'); put(s.abd,A)
         for o,(y,z,w) in zip(s.spots,((-.25,.71,1.),(.16,.76,1.25),(.55,.62,.9))): put(o,A@T(0,y,z-.02)@R(-y*1.1,'X')@Sc(w))
         m0=min(1,mouth)
         for k,sx in enumerate((-1,1)):
@@ -222,29 +241,46 @@ class Spider:
             put(s.brows[k],H@T(sx*.28,-.62,.50+brow*.13)@R(-sx*browt,'Y'))
             put(s.fangs[k],H@T(sx*.10,-.665,-.285+m0*.06)@R(pi,'X')@Sc(.62))
         for k,(x,z) in enumerate(((-.42,.44),(.42,.44),(-.13,.53),(.13,.53))): put(s.mini[k],H@T(x*.75,-.33,z*.93+.02))
-        m=min(1,mouth); put(s.mouth,H@T(0,-.585,-.275-m*.05)@R(.35,'X')@Sc(.165+.04*smile-.02*m,.075,.024+.15*m)); put(s.tong,H@T(0,-.60,-.335-m*.10)@R(.35,'X')@Sc(.085,.065,.055*m))
+        m=min(1,mouth); put(s.mouth,H@T(0,-.585,-.275-m*.05)@R(.35,'X')@Sc((.165+.04*smile-.02*m)*(1+(s.vw-.5)*.55*min(1,m*3)),.075,.024+.15*m*(1.12-.35*s.vw))); put(s.tong,H@T(0,-.60,-.335-m*.10)@R(.35,'X')@Sc(.085,.065,.055*m))
         for i in range(8):
             sx=-1 if i<4 else 1; j=i%4; an=rad((42,74,110,148)[j]); ah=rad((78,96,118,150)[j])
             hip=B@V((sx*sin(ah)*.46,-cos(ah)*.42+.10,-.20)); r=reach*(1,.98,1.0,1.12)[j]; f=V((sx*sin(an)*r,-cos(an)*r+.2,.07))
             if walk is not None:
                 ph=walk*2*pi+(pi if (j+(sx>0))%2 else 0); f.y+=-.32*cos(ph); f.z+=.35*max(0,sin(ph))
-            if flail: ph=t*17+i*1.9; f+=V((.45*sin(ph),.45*cos(ph*1.1),.5+.5*sin(ph*.9)))*flail
+            if flail: ph=t*10+i*1.9; f+=V((.45*sin(ph),.45*cos(ph*1.1),.5+.5*sin(ph*.9)))*flail
             F=root@f
-            if feet and i in feet and feet[i] is not None: F=V(feet[i])
+            if plant and walk is None and flail<.03: F=s.passo(i,F,p,sc,(j+(sx>0))%2)
+            else: s.ft.pop(i,None)
+            ov=feet.get(i) if feet else None; w=q(('w',i),1. if ov is not None else 0.,13,.85)
+            if ov is not None: s.lo=getattr(s,'lo',{}); s.lo[i]=q(('o',i),ov,17,.7)
+            if w>.002 and i in getattr(s,'lo',{}): F=F.lerp(V(s.lo[i]),min(1.05,w))
             d=F-hip; L=1.05*2*sc; ln=min(d.length,L*.98); up=(root.to_3x3()@V((sx*sin(an)*.35,-cos(an)*.35,1))).normalized()
             dn=d.normalized() if d.length>1e-3 else V((0,0,-1)); up=(up-dn*up.dot(dn)); up=up.normalized() if up.length>1e-3 else V((0,0,1))
-            K=hip+d*.45+up*math.sqrt(max(.01,(L/2)**2-(ln/2)**2))
+            r3=root.to_3x3().normalized(); ul=V(q(('up',i),tuple(r3.inverted()@up),13,.95)); alt=q(('alt',i),math.sqrt(max(.01,(L/2)**2-(ln/2)**2)),20,.95); up=r3@ul; up=up.normalized() if up.length>1e-3 else V((0,0,1))
+            K=hip+d*.45+up*alt
             a,b,k,ft=s.legs[i]; seg(a,hip,K,sc); seg(b,K,F,sc); put(k,T(*K)@Sc(sc)); put(ft,T(*F)@Sc(sc))
-        X=H@T(.36,-.18,.60)@R(.45,'Y')
+        X=H@T(.36,-.18,.60)@R(.45+iv.x*.9+dy*.4,'Y')@R(iv.z*.8+iv.y*.6,'X')
         if bowroot:
             for o in s.bow: put(o,X)
         put(s.ban[0],H@T(0,.0,.36)@R(-.42,'X')@Sc(1.0,1.02,1.15))
         for k in(0,1): put(s.ban[1+k],H@T((-.5,-.56)[k],.25,.34)@R(.6+.25*sin(t*5+k*2),'X')@R((-.35,.35)[k],'Y'))
 
+# passo: a pata fica plantada no chao e so levanta quando o corpo se afasta dela
+def _passo(s,i,alvo,p,sc,grupo):
+    st=s.ft.get(i)
+    if st is None or (st['p']-alvo).length>2.2*sc: s.ft[i]=dict(p=alvo.copy(),a=None,u=1.); return alvo
+    dur=.17
+    if st['u']<1:
+        st['u']=min(1,st['u']+1/FPS/dur); u=st['u']; e=u*u*(3-2*u); st['p']=st['a'].lerp(alvo,e); r=st['p'].copy(); r.z+=.30*sc*sin(pi*u); return r
+    d=(st['p']-alvo).length; outro=any(q['u']<1 and (((k%4)+(k>3))%2)!=grupo for k,q in s.ft.items())
+    if (d>.20*sc and not outro) or d>.62*sc: st['a']=st['p'].copy(); st['u']=0.
+    st['p'].z+=(alvo.z-st['p'].z)*.5
+    return st['p'].copy()
+Spider.passo=_passo
 # ---------- TURBO 3000 ----------
 class Vac:
     def __init__(s,g='turbo'):
-        s.p=[]; s.c=[]; f=bpy.data.fonts.load(FONTE)
+        s.m=Mola(); s.p=[]; s.c=[]; f=bpy.data.fonts.load(FONTE)
         def H(o): s.p.append((o,o.matrix_basis.copy())); return o
         def K(o): s.c.append((o,o.matrix_basis.copy())); return o
         H(box(g,Mt['red'],4.2,2.5,1.0,(0,0,.85),.38,6)); H(box(g,Mt['black'],4.35,2.65,.35,(0,0,.38),.12,4)); H(box(g,Mt['black'],3.7,.5,.55,(0,-1.18,.42),.1)); H(box(g,Mt['dark'],3.4,.4,.42,(0,-1.27,.40),.05))
@@ -271,26 +307,28 @@ class Vac:
     def led(s,col,st):
         b=Mt['led'].node_tree.nodes; p=next(n for n in b if n.type=='BSDF_PRINCIPLED'); p.inputs['Emission Color'].default_value=(*col,1); p.inputs['Emission Strength'].default_value=st*(.17 if col[0]>.8 else .27)
     def pose(s,p=(0,0,0),yaw=0,lean=.28,on=0.,t=0.,ang=.3,open=1.,talk=0.,sc=1.,tilt=0.,dust=.6,fill=1.,look=0.):
-        j=.03*on; B=T(p[0]+j*sin(t*91),p[1],p[2]+j*abs(sin(t*77)))@R(yaw,'Z')@R(tilt,'X')@Sc(sc); s.B=B
+        q=s.m; p=q('p',p,14,.85); yaw=q('yaw',yaw,16,.6); lean=q('lean',lean,9,.45); on=max(0,q('on',on,8,1)); ang=q('ang',ang,13,.6); open=max(0,q('open',open,20,.8)); talk=max(0,q('talk',talk,38,1)); tilt=q('tilt',tilt,14,.6); fill=max(0,q('fill',fill,6,.6)); look=q('look',look,14,.8); s.sp=getattr(s,'sp',0.)+on*17/FPS; lean+=.018*hum(t,2)
+        j=.010*on; B=T(p[0]+j*sin(t*31),p[1],p[2]+j*abs(sin(t*27)))@R(yaw,'Z')@R(tilt,'X')@Sc(sc); s.B=B
         for o,m in s.p: put(o,B@m)
-        put(s.brush,B@T(0,-1.28,.40)@R(pi/2,'Y')@R(-t*23*on,'Z'))
+        put(s.brush,B@T(0,-1.28,.40)@R(pi/2,'Y')@R(-s.sp,'Z'))
         for k,sx in enumerate((-1,1)):
             E=B@T(sx*1.0,-1.24,1.0)@R(-.05,'X'); put(s.sock[k],E); put(s.eyes[k],E@T(look*.1,-.05,0)@Sc(1,1,max(.06,open))); put(s.lid[k],E@T(sx*.05,-.09,.27-.10*max(0,ang))@R(-sx*ang,'Y'))
-        K=B@T(0,.4,1.35)@R(-lean,'X')@R(.02*on*sin(t*60),'Y'); s.K=K
+        K=B@T(0,.4,1.35)@R(-lean,'X')@R(.007*on*sin(t*29)+.01*hum(t,1),'Y'); s.K=K
         for o,m in s.c: put(o,K@m)
-        put(s.dust,K@T(0,0,1.45+.35*fill)@R(t*9*on,'Z')@Sc(1,1,.6+fill))
+        put(s.dust,K@T(0,0,1.45+.35*fill)@R(s.sp*.5,'Z')@Sc(1,1,.6+fill))
         for i,o in enumerate(s.bars): put(o,K@T((i-4)*.14,-1.085,3.95-.12)@Sc(1,1,.03+talk*.34*(.45+.55*abs(sin(t*21+i*1.7)))))
 
 # ---------- FELPUDO ----------
 class Fel:
     def __init__(s,g='felpudo'):
         mk=lambda p:any((V((sx*.17,-.45,.1))-p).length<.17 for sx in(-1,1)) or (abs(p.x)<.17 and p.y<-.2 and -.42<p.z<-.12)
-        s.b=sph(g,Mt['dust'],.5,seg=32); hair(s.b,5200,.36,Mt['dust'],.011,.16,5,mk)
+        s.mo=Mola(); s.b=sph(g,Mt['dust'],.5,seg=32); hair(s.b,5200,.36,Mt['dust'],.011,.16,5,mk)
         s.e=[sph(g,Mt['eyeF'],.17,seg=28) for _ in(0,1)]; s.gl=[sph(g,Mt['white'],.022,seg=10) for _ in(0,1)]
         s.br=[sph(g,Mt['dustl'],.05,seg=12,sc=(2.4,1,1)) for _ in(0,1)]; s.mu=[sph(g,Mt['dustl'],.07,seg=12,sc=(2.2,.9,.8)) for _ in(0,1)]
         for i,o in enumerate(s.br+s.mu): hair(o,260,.15,Mt['dustl'],.010,.05,i)
         s.m=sph(g,Mt['dark'],1,seg=16); s.ln=sph(g,Mt['lego'],.06,seg=10,sc=(1,.5,1))
     def pose(s,p=(0,0,0),yaw=0,mouth=0.,look=(0,0),brow=0.,t=0.,sc=1.,roll=0.,pitch=0.,squash=0.):
+        q=s.mo; p=q('p',p,20,.85); yaw=q('yaw',yaw,11,.7); mouth=max(0,q('mouth',mouth,42,.9)); look=q('look',look,22,.85); brow=q('brow',brow,13,.6); sc=q('sc',sc,40,1); roll=q('roll',roll,10,.6)+.03*hum(t,3); pitch=q('pitch',pitch,22,1)+.03*hum(t,4); lz=q('lz',p[2],13,.3); fa=q('fala',mouth,9,.7); squash=q('squash',squash,15,.4)+max(-.25,min(.25,(p[2]-lz)*-.5))+.05*fa*sin(t*8)
         B=T(*p)@R(yaw,'Z')@R(roll,'Y')@R(pitch,'X')@Sc(sc)@T(0,0,.55)@Sc(1+squash*.5,1+squash*.5,1-squash+.02*sin(t*4)); s.B=B; put(s.b,B)
         for k,sx in enumerate((-1,1)):
             E=B@T(sx*.17,-.46,.1); put(s.e[k],E@R(look[0],'Z')@R(-look[1],'X')); put(s.gl[k],E@T(.05,-.16,.07)); put(s.br[k],B@T(sx*.19,-.62,.33+brow*.08)@R(sx*(.12+brow*.25),'Y')); put(s.mu[k],B@T(sx*.14,-.62,-.07+mouth*.02)@R(sx*.35,'Y'))

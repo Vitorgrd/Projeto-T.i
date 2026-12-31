@@ -3,7 +3,7 @@ import sys,json,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,fftconvolve,resample
 from pathlib import Path
 from roteiro import EP
-SR=44100; FPS=12; A=Path('../audio'); rng=np.random.default_rng(5)
+SR=44100; FPS=30; A=Path('../audio'); rng=np.random.default_rng(5)
 def bp(x,lo,hi,o=2):
     k='bandpass' if lo and hi else('low' if hi else 'high'); return sosfilt(butter(o,[lo,hi] if lo and hi else(hi or lo),k,fs=SR,output='sos'),x)
 def n(d): return int(d*SR)
@@ -80,7 +80,12 @@ for ep in(map(int,sys.argv[1:]) if sys.argv[1:] else EP):
         for u,x in vo[c]: V[c][n(u):n(u)+len(x)]+=x[:len(V[c])-n(u)]
     env={}
     for c in V:
-        e=np.array([np.sqrt((V[c][int(f*SR/FPS):int((f+1)*SR/FPS)]**2).mean()) for f in range(shots[-1]['f1'])]); env[c]=[round(float(min(1,max(0,v/.26-.12))),3) for v in e]
+        e=np.array([np.sqrt((V[c][int(f*SR/FPS):int((f+1)*SR/FPS)]**2).mean()) for f in range(shots[-1]['f1'])]); e=np.convolve(np.pad(e,2,'edge'),[.08,.24,.36,.24,.08],'valid'); env[c]=[round(float(min(1,max(0,v/.25-.12))),3) for v in e]
+        if c=='C':
+            w=[]
+            for f in range(len(e)):
+                g=V[c][int(f*SR/FPS):int(f*SR/FPS)+2048]; q=np.abs(np.fft.rfft(g*np.hanning(len(g)))) if len(g)>99 else np.zeros(9); fr=np.fft.rfftfreq(len(g),1/SR) if len(g)>99 else np.zeros(9); k=(fr>300)&(fr<4000); w.append(float((q[k]*fr[k]).sum()/(q[k].sum()+1e-6)) if q.sum()>.5 else 1100.)
+            w=np.convolve(np.pad(w,3,'edge'),np.ones(7)/7,'valid'); env['Cw']=[round(float(np.clip((v-700)/1100,0,1)),3) for v in w]
     vm=sum(V.values())[:L]; mus=np.zeros(L+SR); fx=np.zeros(L+3*SR); vac=np.zeros(L+SR); i=0
     while i<len(shots):
         j=i; md=MM[ep][shots[i]['id']]

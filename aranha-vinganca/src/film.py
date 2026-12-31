@@ -149,11 +149,13 @@ def lt(kind,f=(0,0,1.5),k=1.,dim=1.):
     BG.inputs[0].default_value=(*bg[0],1); BG.inputs[1].default_value=bg[1]*dim
 cd=bpy.data.cameras.new('cam'); CAM=bpy.data.objects.new('cam',cd); S.collection.objects.link(CAM); S.camera=CAM; cd.sensor_fit='VERTICAL'; cd.sensor_height=36; cd.clip_end=200
 def cam(p,q,lens=50,fst=2.2,foc=None,sh=0.,t=0.,roll=0.):
-    p=V(p)+V((sin(t*47),0,cos(t*61)))*sh; q=V(q)+V((cos(t*53),0,sin(t*41)))*sh
+    g=sh*.75+.012; p=V(p)+V((hum(t*2.6,1),0,hum(t*3.1,2)))*g; q=V(q)+V((hum(t*2.9,3),0,hum(t*2.4,4)))*g*1.2
     CAM.matrix_world=T(*p)@(q-p).to_track_quat('-Z','Y').to_matrix().to_4x4()@R(roll,'Z'); cd.lens=lens; cd.dof.use_dof=True; cd.dof.focus_distance=((V(foc) if foc else q)-p).length; cd.dof.aperture_fstop=fst*.09
+def corte(): SP.m.reset(); SP.ft.clear(); SP.lo={}; TB.m.reset(); FL.mo.reset()
 def ease(u): u=max(0,min(1,u)); return u*u*(3-2*u)
 def mix(a,b,u): return a+(b-a)*u
-def blink(t,o=0): return 1. if ((t+o)%2.9)<.13 else 0.
+def blink(t,o=0):
+    x=((t+o)%2.9)/.24; return sin(pi*x)**.7 if 0<x<1 else 0.
 def webfeet(c=WC,r=1.55,j=0.):
     out={}
     for i in range(8):
@@ -178,7 +180,7 @@ def main():
     elif fr=='mid': fs=[s['f0']+int(float(os.environ.get('U',.55))*(s['f1']-s['f0'])) for s in tm['shots']]
     else: a=[int(x) for x in fr.split(':')]; fs=list(range(*a))
     only=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else None
-    S.render.engine='CYCLES'; c=S.cycles; c.samples=int(os.environ.get('SPP',4)); c.use_adaptive_sampling=True; c.adaptive_threshold=.05; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'
+    S.render.engine='CYCLES'; c=S.cycles; c.samples=int(os.environ.get('SPP',3)); c.use_adaptive_sampling=True; c.adaptive_threshold=.05; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'
     try: c.denoising_quality='FAST'; c.denoising_prefilter='FAST'
     except Exception as x: print(x)
     c.max_bounces=4; c.use_fast_gi=True; c.use_light_tree=False; c.diffuse_bounces=2; c.glossy_bounces=2; c.transparent_max_bounces=8; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=4; c.sample_clamp_direct=12
@@ -187,7 +189,7 @@ def main():
     try: S.view_settings.look='AgX - Medium High Contrast'
     except Exception as x: print(x)
     S.view_settings.exposure=.32; S.render.image_settings.file_format='JPEG'; S.render.image_settings.quality=95
-    import time; cur=None
+    import time; cur=None; last=None
     for f in fs:
         sh=next(s for s in tm['shots'] if s['f0']<=f<s['f1']); 
         if only and sh['id'] not in only: continue
@@ -199,6 +201,9 @@ def main():
             for n,os_ in G.items():
                 for o in os_: o.hide_render=n not in g; o.hide_viewport=n not in g
             nopart()
-        t=(f-sh['f0'])/12; d=(sh['f1']-sh['f0'])/12; S.frame_set(1); fn(t,d,{k:v[f] for k,v in tm['env'].items()})
-        c.samples=int(os.environ.get('SPP',4))*(2 if sh['id']=='thumb' else 1); c.seed=f; S.render.filepath=os.path.abspath(p); bpy.ops.render.render(write_still=True); print('FR',sh['id'],f,round(time.time()-t0,1),flush=True)
+        d=(sh['f1']-sh['f0'])/FPS; S.frame_set(1); ini=last+1 if last is not None and sh['f0']<=last<f else sh['f0']
+        if ini==sh['f0']: corte()
+        for h in range(ini,f+1): ev={k:v[h] for k,v in tm['env'].items()}; SP.vw=ev['Cw']; fn((h-sh['f0'])/FPS,d,ev)
+        last=f
+        c.samples=int(os.environ.get('SPP',3))*(2 if sh['id']=='thumb' else 1); c.seed=f; S.render.filepath=os.path.abspath(p); bpy.ops.render.render(write_still=True); print('FR',sh['id'],f,round(time.time()-t0,1),flush=True)
 if __name__=='__main__': main()
