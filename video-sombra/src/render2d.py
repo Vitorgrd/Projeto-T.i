@@ -6,6 +6,8 @@ EP=os.environ.get('EP','1'); AU=os.environ.get('SOMBRA_TRABALHO','.')+('/audio/'
 def env(nome):   # quanto a boca abre em cada quadro
     w=wave.open(AU+nome); x=np.abs(np.frombuffer(w.readframes(w.getnframes()),'int16').astype(float)); n=w.getframerate()//24; e=np.array([x[i:i+n].mean() for i in range(0,len(x),n)]); return list(np.clip(e/np.percentile(e,92),0,1))
 if EP=='1': planos.LAB[:]=[0]*4+env('lia.wav')   # fala entra 0,15 s depois do corte
+elif EP=='3':
+    import planos3; planos=planos3; planos.LAB[:]=[0]*(100*24); AU=AU.replace('audio3','audio2'); e=env('lia2.wav'); k=round((7.9-1.68)*24); planos.LAB[k:k+len(e)]=e; import planos2; planos2.LAB[:]=planos.LAB
 else:
     import planos2; planos=planos2; planos.LAB[:]=[0]*(100*24)
     for f,a in(('lia.wav',23.35),('lia2.wav',86.2)): e=env(f); k=round(a*24); planos.LAB[k:k+len(e)]=e
