@@ -55,7 +55,7 @@ def frame(f,k):
     return im.convert('RGB')
 memo=(-1,None)
 if still: frame(int(still),0).save(out,quality=95); sys.exit()
-N=tm['frames']; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-i',f'../audio/ep{ep}.wav','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','44100','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
+N=tm['frames']; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-i',f'../audio/ep{ep}.wav','-c:v','libx264','-preset','medium','-crf','23','-maxrate','6M','-bufsize','12M','-pix_fmt','yuv420p','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','44100','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
 for f in range(N):
     for k in(0,1): p.stdin.write(frame(f,k).tobytes())
 p.stdin.close(); p.wait(); print(out,N/12,'s')
