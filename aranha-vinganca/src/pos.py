@@ -48,7 +48,7 @@ def borrar(f):  # obturador de 180 graus ao longo do movimento real entre quadro
     b=ler(g); h,w=a.shape[:2]; q=lambda i:cv2.cvtColor(cv2.resize(i,(w//2,h//2),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY)
     fl=DIS.calc(q(a),q(b),None); fl=cv2.GaussianBlur(cv2.resize(fl,(w,h))*2,(0,0),4); m=np.hypot(fl[...,0],fl[...,1]); fl*=np.minimum(1,38/np.maximum(m,1e-3))[...,None]
     if np.percentile(m,99)<1.2: return Image.fromarray(a[...,::-1])
-    y,x=np.mgrid[0:h,0:w].astype(np.float32); o=sum(cv2.remap(a,x+fl[...,0]*k,y+fl[...,1]*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT).astype(np.float32) for k in np.linspace(-.26,.26,7))/7
+    y,x=np.mgrid[0:h,0:w].astype(np.float32); o=sum(cv2.remap(a,x+fl[...,0]*k,y+fl[...,1]*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT).astype(np.float32) for k in map(float,np.linspace(-.26,.26,7)))/7
     return Image.fromarray(np.uint8(np.clip(o+.5,0,255))[...,::-1])
 def base(f):
     im=borrar(f); sm=np.asarray(im.resize((270,480),Image.BOX)).astype(np.float32); br=np.clip(sm.max(2,keepdims=True)-205,0,50)/50*sm
@@ -69,7 +69,7 @@ def frame(f,k):
     return im.convert('RGB')
 memo=(-1,None)
 if still: frame(int(still),0).save(out,quality=95); sys.exit()
-N=tm['frames']; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-i',f'../audio/ep{ep}.wav','-c:v','libx264','-preset','medium','-crf','23','-maxrate','6M','-bufsize','12M','-pix_fmt','yuv420p','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','44100','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
-for f in range(N):
+N=tm['frames']; A,B=map(int,os.environ.get('TRECHO',f'0:{N}').split(':')); p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-ss',str(A/30),'-i',f'../audio/ep{ep}.wav','-c:v','libx264','-preset','medium','-crf','23','-maxrate','6M','-bufsize','12M','-pix_fmt','yuv420p','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','44100','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
+for f in range(A,B):
     p.stdin.write(frame(f,0).tobytes())
-p.stdin.close(); p.wait(); print(out,N/30,'s')
+p.stdin.close(); p.wait(); print(out,(B-A)/30,'s')

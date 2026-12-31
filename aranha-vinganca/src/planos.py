@@ -93,7 +93,7 @@ def f(t,d,e):
 @shot(2,'plano2','sala','janela','turbo','part',*SB)
 def f(t,d,e):
     lt('dia',(0,-1,2.2)); motes(t,(0,0,3)); TB.led(CY,2); TB.pose((.9,3.2,0),pi-.35,.05,0,t,0,open=.1); k=t>d*.70; u=t/d
-    SP.pose((-1.4+1.2*sin(t*1.6)*(1-ease((t-d*.62)/.6)),-1.5,0),0 if k else .9*cos(t*1.6),t=t,mouth=e['C'],brow=1 if k else 0,browt=-.3 if k else .25,lid=-.12 if k else .15,look=(0,0) if k else (.4*sin(t*4),-.2),squash=-.1 if k else 0); cam((0,mix(-9.6,-8.0,ease((u-.66)*6)),2.3),(-.5,0,1.8),36,2.8,(-1,-1.9,1))
+    SP.pose((-1.05+.85*sin(t*1.6)*(1-ease((t-d*.62)/.6)),-1.5,0),0 if k else .9*cos(t*1.6),t=t,mouth=e['C'],brow=1 if k else 0,browt=-.3 if k else .25,lid=-.12 if k else .15,look=(0,0) if k else (.4*sin(t*4),-.2),squash=-.1 if k else 0); cam((0,mix(-9.6,-8.0,ease((u-.66)*6)),2.3),(-.5,0,1.8),36,2.8,(-1,-1.9,1))
 @shot(2,'moderno','sala','janela','turbo','felpudo','part')
 def f(t,d,e):
     lt('dia',(0,-.5,1)); motes(t,(0,0,2)); TB.led(CY,2); TB.pose((1.2,4.2,0),pi-.35,.05,0,t,0,open=.1); FL.pose((-.1,-.6,0),.1,e['F'],(0,0),.5,t,1.3,.15*sin(t*3)); cam((0,-6.0,1.2),(0,-.3,1.15),50,2.,(0,-1.2,.8))
